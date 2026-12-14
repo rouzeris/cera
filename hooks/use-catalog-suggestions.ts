@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, skipToken, useQuery } from "@tanstack/react-query";
 import type { CatalogSuggestion } from "@/catalog/types";
 import { searchCatalog } from "@/catalog/search";
 
@@ -33,7 +33,8 @@ export function resolveCatalogSuggestionsState(
 }
 
 export function useCatalogSuggestions(name: string): CatalogSuggestionsState {
-  const query = name.trim();
+  const search = searchCatalog;
+  const query = search ? name.trim() : "";
   const [debouncedQuery, setDebouncedQuery] = useState("");
 
   useEffect(() => {
@@ -49,7 +50,7 @@ export function useCatalogSuggestions(name: string): CatalogSuggestionsState {
 
   const result = useQuery({
     queryKey: ["catalogSuggestions", debouncedQuery],
-    queryFn: () => searchCatalog(debouncedQuery),
+    queryFn: search ? () => search(debouncedQuery) : skipToken,
     enabled: debouncedQuery.length > 1,
     placeholderData: keepPreviousData,
     retry: false,

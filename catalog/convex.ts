@@ -2,10 +2,11 @@ import { ConvexReactClient } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import type { CatalogSearch } from "./types";
 
-export function createConvexCatalogSearch(): CatalogSearch {
-  const url = process.env.EXPO_PUBLIC_CONVEX_URL;
-  if (!url) throw new Error("EXPO_PUBLIC_CONVEX_URL is required");
-  const client = new ConvexReactClient(url);
+export function createConvexCatalogSearch(
+  url: string | undefined,
+): CatalogSearch | null {
+  if (!url?.trim()) return null;
+  const client = new ConvexReactClient(url.trim());
 
   return async (query) =>
     (await client.query(api.catalog.search, { query })).map(
