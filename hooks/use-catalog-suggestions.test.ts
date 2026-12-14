@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { createConvexCatalogSearch } from "@/catalog/convex";
 import { searchCatalogFixture } from "@/catalog/fixture";
 import { resolveCatalogSuggestionsState } from "./use-catalog-suggestions";
 
@@ -22,4 +23,9 @@ test("fixture matches normalized word prefixes, not arbitrary substrings", async
   ]);
   expect(await searchCatalogFixture("erav")).toEqual([]);
   expect(await searchCatalogFixture("...")).toEqual([]);
+});
+
+test("missing catalog configuration disables autocomplete without blocking local entry", () => {
+  expect(createConvexCatalogSearch(undefined)).toBeNull();
+  expect(createConvexCatalogSearch(" ")).toBeNull();
 });

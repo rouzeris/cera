@@ -4,6 +4,11 @@ Seed autocomplete from the daily Open Beauty Facts bulk export. Keep every row
 with a barcode, brand, and product name. Popularity and completeness rank results;
 they do not exclude the long tail.
 
+Set `EXPO_PUBLIC_CONVEX_URL` at build time to enable autocomplete. Without
+a URL the app still accepts manual product entries and hides suggestions.
+Only set `EXPO_PUBLIC_CATALOG_FIXTURE=true` for deterministic tests; it selects
+sample data instead of a deployment.
+
 ## License
 
 Open Beauty Facts data is available under ODbL 1.0. The catalog must retain
