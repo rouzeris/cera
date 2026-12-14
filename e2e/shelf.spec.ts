@@ -91,7 +91,7 @@ test.describe("Product Shelf Management", () => {
     await expect(page.getByText(/CeraVe/).first()).toBeVisible();
 
     // 3. Empty results replace rows without remounting the dropdown surface
-    const dropdown = page.getByTestId("catalog-suggestions");
+    const dropdown = page.getByRole("group", { name: "Product suggestions" });
     const dropdownElement = await dropdown.elementHandle();
     await productName.fill("no-such-catalog-product");
     await expect(page.getByText(/Hydrating Facial Cleanser/i)).toBeVisible();
@@ -102,7 +102,9 @@ test.describe("Product Shelf Management", () => {
 
     // 4. Selecting a result fills both product fields
     await productName.fill("CeraVe");
-    await page.getByText(/Hydrating Facial Cleanser/i).click();
+    await dropdown
+      .getByRole("button", { name: /Hydrating Facial Cleanser/i })
+      .click();
     await expect(productName).toHaveValue(/Hydrating Facial Cleanser/i);
     await expect(brand).toHaveValue("CeraVe");
   });

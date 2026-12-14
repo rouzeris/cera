@@ -367,7 +367,8 @@ export default function AddProductScreen() {
             />
             {showSuggestions && (
               <YStack
-                testID="catalog-suggestions"
+                role="group"
+                aria-label={t("add.catalogSuggestions")}
                 position="absolute"
                 top="100%"
                 left={0}
@@ -391,6 +392,8 @@ export default function AddProductScreen() {
                       paddingHorizontal={12}
                       borderBottomWidth={1}
                       borderBottomColor={colors.border}
+                      role="button"
+                      aria-label={`${item.brand} ${item.productName}`}
                       onPress={() => selectSuggestion(item)}
                     >
                       <Text fontSize={14} color={colors.text}>
