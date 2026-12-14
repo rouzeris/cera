@@ -1,8 +1,7 @@
 import { createConvexCatalogSearch } from "@/catalog/convex";
 import { searchCatalogFixture } from "@/catalog/fixture";
-import type { CatalogSearch } from "@/catalog/types";
 
-export const searchCatalog: CatalogSearch =
+export const searchCatalog =
   process.env.EXPO_PUBLIC_CATALOG_FIXTURE === "true"
     ? searchCatalogFixture
-    : createConvexCatalogSearch();
+    : createConvexCatalogSearch(process.env.EXPO_PUBLIC_CONVEX_URL);

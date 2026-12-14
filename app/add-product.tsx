@@ -59,7 +59,7 @@ export default function AddProductScreen() {
   const [endCalendarViewMonth, setEndCalendarViewMonth] = useState(new Date());
   const [selectedRoutine, setSelectedRoutine] = useState<TimeOfDay[]>([]);
   const [imageUri, setImageUri] = useState<string | null>(null);
-  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [suggestionsRequested, setSuggestionsRequested] = useState(false);
 
   const [freqType, setFreqType] = useState<"daily" | "interval" | "weekly">(
     "daily",
@@ -68,6 +68,8 @@ export default function AddProductScreen() {
   const [selectedWeekDays, setSelectedWeekDays] = useState<number[]>([]);
 
   const catalogSuggestions = useCatalogSuggestions(name);
+  const showSuggestions =
+    suggestionsRequested && catalogSuggestions.status !== "not-queried";
 
   const calendarDays = useMemo(() => {
     const monthStart = startOfMonth(calendarViewMonth);
@@ -87,7 +89,7 @@ export default function AddProductScreen() {
 
   const handleNameChange = (text: string) => {
     setName(text);
-    setShowSuggestions(text.trim().length > 1);
+    setSuggestionsRequested(text.trim().length > 1);
   };
 
   const selectSuggestion = (
@@ -95,7 +97,7 @@ export default function AddProductScreen() {
   ) => {
     setBrand(item.brand);
     setName(item.productName);
-    setShowSuggestions(false);
+    setSuggestionsRequested(false);
   };
 
   const toggleRoutine = (time: TimeOfDay) => {
@@ -383,7 +385,8 @@ export default function AddProductScreen() {
             />
             {showSuggestions && (
               <YStack
-                testID="catalog-suggestions"
+                role="group"
+                aria-label={t("add.catalogSuggestions")}
                 position="absolute"
                 top="100%"
                 left={0}
@@ -407,6 +410,8 @@ export default function AddProductScreen() {
                       paddingHorizontal={12}
                       borderBottomWidth={1}
                       borderBottomColor={colors.border}
+                      role="button"
+                      aria-label={`${item.brand} ${item.productName}`}
                       onPress={() => selectSuggestion(item)}
                     >
                       <Text fontSize={14} color={colors.text}>

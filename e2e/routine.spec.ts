@@ -8,13 +8,14 @@ test.describe("Routine Management", () => {
     await page.reload();
   });
 
-  test("complete daily skincare routine flow", async ({ page }) => {
+  test("complete daily skincare routine offline", async ({ page, context }) => {
     // 1. Start with empty routine, go to shelf to add product
     await expect(page.getByText("Your routine is empty")).toBeVisible();
     await page.getByText("Go to Shelf").click();
 
     // 2. Add a product from shelf
     await page.getByText("Add First Product").click();
+    await context.setOffline(true);
     await page.getByPlaceholder(/Niacinamide/).fill("Vitamin C Serum");
     await page.getByPlaceholder(/The Ordinary/).fill("Skinceuticals");
 
