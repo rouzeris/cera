@@ -72,3 +72,14 @@ test("expands alias variants into the retrieval query", () => {
   expect(expandCatalogSearchQuery("loreal cream")).toBe("loreal oreal cream");
   expect(expandCatalogSearchQuery("cerave")).toBe("cerave");
 });
+
+test("treats inherited object property names as ordinary search tokens", () => {
+  const product = record("constructor cream", "Constructor Cream");
+  expect(expandCatalogSearchQuery("constructor")).toBe("constructor");
+  expect(expandCatalogSearchQuery("constructor cream")).toBe(
+    "constructor cream",
+  );
+  expect(rankCatalogCandidates("constructor", [product], 10)).toEqual([
+    product,
+  ]);
+});
