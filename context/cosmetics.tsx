@@ -14,11 +14,13 @@ export const [CosmeticsProvider, useCosmetics] = createContextHook(() => {
   const queryClient = useQueryClient();
 
   const query = useQuery({
+    networkMode: "always",
     queryKey: localDataQueryKeys.cosmetics,
     queryFn: readProducts,
   });
 
   const addMutation = useMutation({
+    networkMode: "always",
     mutationFn: (input: CreateProductInput) => createProduct(input),
     onSuccess: ({ products, routineConfig }) => {
       queryClient.setQueryData(localDataQueryKeys.cosmetics, products);
@@ -27,6 +29,7 @@ export const [CosmeticsProvider, useCosmetics] = createContextHook(() => {
   });
 
   const removeMutation = useMutation({
+    networkMode: "always",
     mutationFn: removeProduct,
     onSuccess: ({ products, routineConfig }) => {
       queryClient.setQueryData(localDataQueryKeys.cosmetics, products);
