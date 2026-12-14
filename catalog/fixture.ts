@@ -22,9 +22,18 @@ const suggestions: CatalogSuggestion[] = [
 
 export const searchCatalogFixture: CatalogSearch = async (query) => {
   const search = normalizeCatalogSearch(query);
-  return suggestions.filter((item) =>
-    normalizeCatalogSearch(`${item.brand} ${item.productName}`).includes(
-      search,
-    ),
-  );
+  if (!search) return [];
+
+  // Like the search index, match full terms and a prefix of the last word.
+  const terms = search.split(" ");
+  return suggestions.filter((item) => {
+    const words = normalizeCatalogSearch(
+      `${item.brand} ${item.productName}`,
+    ).split(" ");
+    return terms.every((term, index) =>
+      index === terms.length - 1
+        ? words.some((word) => word.startsWith(term))
+        : words.includes(term),
+    );
+  });
 };
