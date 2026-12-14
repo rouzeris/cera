@@ -37,8 +37,12 @@ export const CATALOG_ALIASES: Record<string, readonly string[]> = {
   neutrogena: ["neutrogina"],
 };
 
+function aliasVariants(token: string): readonly string[] {
+  return Object.hasOwn(CATALOG_ALIASES, token) ? CATALOG_ALIASES[token] : [];
+}
+
 function aliasesFor(token: string): string[] {
-  return [token, ...(CATALOG_ALIASES[token] ?? [])];
+  return [token, ...aliasVariants(token)];
 }
 
 /** Bounded Levenshtein: true iff edit distance between a and b is <= max. */
@@ -161,7 +165,7 @@ export function expandCatalogSearchQuery(normalizedQuery: string): string {
   };
   tokens.forEach((token, i) => {
     if (i === tokens.length - 1) {
-      (CATALOG_ALIASES[token] ?? []).forEach(push);
+      aliasVariants(token).forEach(push);
       push(token);
     } else {
       aliasesFor(token).forEach(push);
