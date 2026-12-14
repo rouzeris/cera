@@ -1,14 +1,24 @@
-import React, { useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
+  AccessibilityInfo,
   KeyboardAvoidingView,
   Platform,
   Alert,
   Modal,
   Pressable,
+  type TextInput,
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { YStack, XStack, Text, Input, ScrollView } from "tamagui";
+import {
+  Button,
+  YStack,
+  XStack,
+  Text,
+  Input,
+  ScrollView,
+  VisuallyHidden,
+} from "tamagui";
 import { useTheme } from "@/context/theme";
 import { useIntl } from "@/context/intl";
 import { useCosmetics, Frequency } from "@/context/cosmetics";
@@ -46,6 +56,7 @@ export default function AddProductScreen() {
   const { colors } = useTheme();
   const { t, formatDate } = useIntl();
   const savePending = useRef(false);
+  const productNameInput = useRef<TextInput>(null);
 
   const [brand, setBrand] = useState("");
   const [name, setName] = useState("");
@@ -70,6 +81,25 @@ export default function AddProductScreen() {
   const catalogSuggestions = useCatalogSuggestions(name);
   const showSuggestions =
     suggestionsRequested && catalogSuggestions.status !== "not-queried";
+  const { status, suggestions } = catalogSuggestions;
+  const catalogMessage =
+    status === "complete"
+      ? t(
+          suggestions.length > 0
+            ? "add.catalogMatchesAvailable"
+            : "add.noCatalogMatches",
+        )
+      : status === "error"
+        ? t("error.message")
+        : t("add.searchingCatalog");
+
+  useEffect(() => {
+    if (Platform.OS === "ios" && showSuggestions && status !== "loading") {
+      AccessibilityInfo.announceForAccessibilityWithOptions(catalogMessage, {
+        queue: true,
+      });
+    }
+  }, [showSuggestions, status, catalogMessage]);
 
   const calendarDays = useMemo(() => {
     const monthStart = startOfMonth(calendarViewMonth);
@@ -98,6 +128,7 @@ export default function AddProductScreen() {
     setBrand(item.brand);
     setName(item.productName);
     setSuggestionsRequested(false);
+    if (Platform.OS === "web") productNameInput.current?.focus();
   };
 
   const toggleRoutine = (time: TimeOfDay) => {
@@ -378,11 +409,20 @@ export default function AddProductScreen() {
               borderColor="transparent"
               backgroundColor={colors.card}
               color={colors.text}
+              ref={productNameInput}
               placeholder={t("add.productNamePlaceholder")}
               value={name}
               onChangeText={handleNameChange}
               placeholderTextColor={colors.subtext}
             />
+            <VisuallyHidden
+              role="status"
+              aria-live="polite"
+              aria-atomic
+              accessibilityLiveRegion="polite"
+            >
+              {showSuggestions ? catalogMessage : ""}
+            </VisuallyHidden>
             {showSuggestions && (
               <YStack
                 role="group"
@@ -402,15 +442,24 @@ export default function AddProductScreen() {
                 shadowRadius={12}
                 elevation={8}
               >
-                {catalogSuggestions.suggestions.length > 0 ? (
-                  catalogSuggestions.suggestions.slice(0, 5).map((item) => (
-                    <YStack
+                {suggestions.length > 0 ? (
+                  suggestions.slice(0, 5).map((item) => (
+                    <Button
                       key={item.id}
+                      unstyled
+                      alignItems="flex-start"
+                      backgroundColor="transparent"
+                      borderWidth={0}
+                      cursor="pointer"
+                      focusVisibleStyle={{
+                        outlineColor: colors.tint,
+                        outlineStyle: "solid",
+                        outlineWidth: 2,
+                      }}
                       paddingVertical={12}
                       paddingHorizontal={12}
                       borderBottomWidth={1}
                       borderBottomColor={colors.border}
-                      role="button"
                       aria-label={`${item.brand} ${item.productName}`}
                       onPress={() => selectSuggestion(item)}
                     >
@@ -418,19 +467,16 @@ export default function AddProductScreen() {
                         <Text fontWeight="600">{item.brand}</Text>{" "}
                         {item.productName}
                       </Text>
-                    </YStack>
+                    </Button>
                   ))
-                ) : catalogSuggestions.status === "complete" ? (
-                  <Text padding={12} fontSize={14} color={colors.subtext}>
-                    {t("add.noCatalogMatches")}
-                  </Text>
-                ) : catalogSuggestions.status === "error" ? (
-                  <Text padding={12} fontSize={14} color={colors.subtext}>
-                    {t("error.message")}
-                  </Text>
                 ) : (
-                  <Text padding={12} fontSize={14} color={colors.subtext}>
-                    {t("add.searchingCatalog")}
+                  <Text
+                    aria-hidden
+                    padding={12}
+                    fontSize={14}
+                    color={colors.subtext}
+                  >
+                    {catalogMessage}
                   </Text>
                 )}
               </YStack>
