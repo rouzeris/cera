@@ -6,10 +6,13 @@
     "start": "bunx expo start",
     "start-web": "bunx expo start --web",
     "start-web-dev": "DEBUG=expo* bunx expo start --web",
+    "catalog:build": "bun scripts/build-obf-catalog.ts",
+    "catalog:test": "bun test scripts/build-obf-catalog.test.ts",
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
     "test": "playwright test",
-    "test:unit": "bun test utils/local-data.test.ts",
+    "test:unit": "EXPO_PUBLIC_CATALOG_FIXTURE=true bun test utils/local-data.test.ts hooks/use-catalog-suggestions.test.ts",
+    "test:convex": "vitest run",
     "test:ui": "playwright test --ui",
     "test:headed": "playwright test --headed",
     "test:debug": "playwright test --debug"
@@ -61,14 +64,17 @@
   },
   "devDependencies": {
     "@babel/core": "^7.25.2",
+    "@edge-runtime/vm": "5.0.0",
     "@expo/ngrok": "^4.1.0",
-    "@playwright/test": "^1.49.0",
+    "@playwright/test": "1.61.1",
     "@types/react": "~19.1.10",
+    "convex-test": "0.0.54",
     "eslint": "^9.31.0",
     "eslint-config-expo": "~10.0.0",
     "prettier": "3.8.5",
     "prettier-plugin-astro": "0.14.1",
-    "typescript": "~5.9.2"
+    "typescript": "~5.9.2",
+    "vitest": "4.1.10"
   },
   "private": true,
   "trustedDependencies": [

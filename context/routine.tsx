@@ -19,17 +19,20 @@ export const [RoutineProvider, useRoutine] = createContextHook(() => {
 
   // --- Configuration (Which products are in the routine) ---
   const configQuery = useQuery({
+    networkMode: "always",
     queryKey: localDataQueryKeys.routineConfig,
     queryFn: readRoutineConfig,
   });
 
   // --- History (Which products were completed on a given date) ---
   const historyQuery = useQuery({
+    networkMode: "always",
     queryKey: localDataQueryKeys.routineHistory,
     queryFn: readRoutineHistory,
   });
 
   const toggleCompletionMutation = useMutation({
+    networkMode: "always",
     mutationFn: (input: {
       date: string;
       timeOfDay: TimeOfDay;

@@ -81,11 +81,63 @@ test.describe("Product Shelf Management", () => {
     await page.getByText("Add First Product").click();
 
     // 1. Type partial product name
-    await page.getByPlaceholder(/Niacinamide/).fill("Niac");
+    const productName = page.getByPlaceholder(/Niacinamide/);
+    const brand = page.getByPlaceholder(/The Ordinary/);
+    const dropdown = page.getByRole("group", { name: "Product suggestions" });
+    await productName.fill("CeraVe");
+    await expect(dropdown.getByText("Searching catalog…")).toBeVisible();
 
-    // 2. Verify suggestions appear from mock database
-    await expect(page.getByText(/Niacinamide 10%/)).toBeVisible();
-    await expect(page.getByText(/The Ordinary/)).toBeVisible();
+    // 2. Verify suggestions appear from the shared catalog
+    await expect(page.getByText(/Hydrating Facial Cleanser/i)).toBeVisible();
+    await expect(page.getByText(/CeraVe/).first()).toBeVisible();
+
+    // 3. Empty results replace rows without remounting the dropdown surface
+    const dropdownElement = await dropdown.elementHandle();
+    await productName.fill("no-such-catalog-product");
+    await expect(page.getByText(/Hydrating Facial Cleanser/i)).toBeVisible();
+    await expect(dropdown.getByText("No catalog matches")).toBeVisible();
+    expect(
+      await dropdownElement!.evaluate((element) => element.isConnected),
+    ).toBe(true);
+
+    // 4. Selecting a result fills both product fields
+    await productName.fill("CeraVe");
+    await dropdown
+      .getByRole("button", { name: /Hydrating Facial Cleanser/i })
+      .click();
+    await expect(productName).toHaveValue(/Hydrating Facial Cleanser/i);
+    await expect(brand).toHaveValue("CeraVe");
+  });
+
+  test("announces catalog results and selects a suggestion with the keyboard", async ({
+    page,
+  }) => {
+    await page.getByText("Add First Product").click();
+    const name = page.getByPlaceholder(/Niacinamide/);
+    const brand = page.getByPlaceholder(/The Ordinary/);
+    const status = page.getByRole("status");
+    await expect(status).toHaveAttribute("aria-live", "polite");
+    await expect(status).toBeEmpty();
+
+    await name.fill("no-such-catalog-product");
+    await expect(status).toHaveText("No catalog matches");
+    await expect(name).toBeFocused();
+
+    await name.fill("CeraVe");
+    await expect(status).toHaveText("Product suggestions available");
+    await expect(name).toBeFocused();
+
+    const suggestion = page.getByRole("button", {
+      name: /Hydrating Facial Cleanser/i,
+    });
+    await expect(suggestion).toHaveJSProperty("tagName", "BUTTON");
+    await page.keyboard.press("Tab");
+    await expect(suggestion).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(name).toHaveValue("Hydrating Facial Cleanser");
+    await expect(brand).toHaveValue("CeraVe");
+    await expect(name).toBeFocused();
+    await expect(status).toBeEmpty();
   });
 
   test("deleting a product also removes it from routines", async ({ page }) => {
