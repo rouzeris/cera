@@ -40,12 +40,14 @@ export const localDataKeys = {
   legacyCosmetics: "cosmetics_shelf",
   legacyRoutineConfig: "routine_config",
   routineHistory: "routine_history",
+  skinJournal: "skin_journal_v1",
 } as const;
 
 export const localDataQueryKeys = {
   cosmetics: ["cosmetics"] as const,
   routineConfig: ["routineConfig"] as const,
   routineHistory: ["routineHistory"] as const,
+  skinJournal: ["skinJournal"] as const,
 };
 
 type LocalData = {
@@ -100,6 +102,59 @@ export const readRoutineConfig = () =>
   serialized(async () => (await load()).routineConfig);
 
 export const readRoutineHistory = () => serialized(loadRoutineHistory);
+
+export const skinObservations = ["dryness", "redness", "breakouts"] as const;
+export type SkinObservation = (typeof skinObservations)[number];
+export type SkinJournalEntry = {
+  date: string;
+  observations: SkinObservation[];
+  period: boolean;
+  newProduct: string;
+  note: string;
+};
+
+async function loadSkinJournal(): Promise<SkinJournalEntry[]> {
+  const stored = await AsyncStorage.getItem(localDataKeys.skinJournal);
+  if (!stored) return [];
+  const entries: unknown = JSON.parse(stored);
+  if (!Array.isArray(entries)) throw new Error("Invalid skin journal");
+  return entries as SkinJournalEntry[];
+}
+
+export const readSkinJournal = () => serialized(loadSkinJournal);
+
+function writeSkinJournal(entries: SkinJournalEntry[]) {
+  return AsyncStorage.setItem(
+    localDataKeys.skinJournal,
+    JSON.stringify(entries),
+  );
+}
+
+export function saveSkinJournalEntry(entry: SkinJournalEntry) {
+  return serialized(async () => {
+    const current = await loadSkinJournal();
+    const updated = [
+      ...current.filter(({ date }) => date !== entry.date),
+      {
+        ...entry,
+        newProduct: entry.newProduct.trim(),
+        note: entry.note.trim(),
+      },
+    ].sort((a, b) => b.date.localeCompare(a.date));
+    await writeSkinJournal(updated);
+    return updated;
+  });
+}
+
+export function deleteSkinJournalEntry(date: string) {
+  return serialized(async () => {
+    const updated = (await loadSkinJournal()).filter(
+      (entry) => entry.date !== date,
+    );
+    await writeSkinJournal(updated);
+    return updated;
+  });
+}
 
 export type CreateProductInput = {
   product: Omit<Product, "id" | "image">;
