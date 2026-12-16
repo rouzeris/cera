@@ -28,10 +28,12 @@ const blank = (date: string): SkinJournalEntry => ({
 
 function JournalEditor({
   initial,
+  isNew,
   busy,
   onSave,
 }: {
   initial: SkinJournalEntry;
+  isNew: boolean;
   busy: boolean;
   onSave: (entry: SkinJournalEntry) => void;
 }) {
@@ -47,7 +49,12 @@ function JournalEditor({
       ...last,
       observations: last.observations.includes(observation)
         ? last.observations.filter((value) => value !== observation)
-        : [...last.observations, observation],
+        : observation === "unchanged"
+          ? ["unchanged"]
+          : [
+              ...last.observations.filter((value) => value !== "unchanged"),
+              observation,
+            ],
     }));
   const fieldStyle = {
     color: colors.text,
@@ -73,19 +80,27 @@ function JournalEditor({
       <XStack gap={8} flexWrap="wrap">
         {skinObservations.map((observation) => {
           const selected = entry.observations.includes(observation);
+          const quickSave = observation === "unchanged" && isNew && !hasContent;
           return (
             <Button
               key={observation}
-              accessibilityState={{ selected }}
-              aria-pressed={selected}
-              onPress={() => toggleObservation(observation)}
+              accessibilityState={quickSave ? undefined : { selected }}
+              aria-pressed={quickSave ? undefined : selected}
+              disabled={busy}
+              onPress={() =>
+                quickSave
+                  ? onSave({ ...entry, observations: ["unchanged"] })
+                  : toggleObservation(observation)
+              }
               borderColor={selected ? colors.tint : colors.border}
               borderWidth={1}
               backgroundColor={colors.card}
               color={colors.text}
             >
               {selected ? "✓ " : ""}
-              {t(`journal.${observation}`)}
+              {quickSave
+                ? t("journal.quickUnchanged")
+                : t(`journal.${observation}`)}
             </Button>
           );
         })}
@@ -215,6 +230,7 @@ export default function JournalScreen() {
             <JournalEditor
               key={JSON.stringify(current ?? today)}
               initial={current ?? blank(today)}
+              isNew={!current}
               busy={save.isPending || remove.isPending}
               onSave={(entry) => {
                 remove.reset();
@@ -260,6 +276,7 @@ export default function JournalScreen() {
           {journal.data?.map((entry) => (
             <YStack
               key={entry.date}
+              testID="journal-history-entry"
               padding={16}
               gap={8}
               borderRadius={18}
