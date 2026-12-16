@@ -103,7 +103,12 @@ export const readRoutineConfig = () =>
 
 export const readRoutineHistory = () => serialized(loadRoutineHistory);
 
-export const skinObservations = ["dryness", "redness", "breakouts"] as const;
+export const skinObservations = [
+  "unchanged",
+  "dryness",
+  "redness",
+  "breakouts",
+] as const;
 export type SkinObservation = (typeof skinObservations)[number];
 export type SkinJournalEntry = {
   date: string;
