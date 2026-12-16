@@ -30,6 +30,9 @@ mock.module("@/utils/product-image", () => ({
 const {
   clearLocalData,
   createProduct,
+  deleteSkinJournalEntry,
+  readSkinJournal,
+  saveSkinJournalEntry,
   localDataKeys,
   readProducts,
   readRoutineConfig,
@@ -170,4 +173,46 @@ test("never reuses a product id", async () => {
   expect(ids).toHaveLength(2);
   expect(new Set(ids).size).toBe(2);
   expect(draw).toBe(3);
+});
+
+test("keeps local journal observations ordered and updates the same day", async () => {
+  const entry = {
+    date: "2026-12-15",
+    observations: ["redness"] as const,
+    period: true,
+    newProduct: " Test serum ",
+    note: " Mild redness ",
+  };
+  await Promise.all([
+    saveSkinJournalEntry({ ...entry, observations: [...entry.observations] }),
+    saveSkinJournalEntry({
+      ...entry,
+      date: "2026-12-16",
+      observations: ["dryness"],
+      period: false,
+    }),
+  ]);
+  await saveSkinJournalEntry({ ...entry, observations: ["breakouts"] });
+  expect(await readSkinJournal()).toEqual([
+    {
+      ...entry,
+      date: "2026-12-16",
+      observations: ["dryness"],
+      period: false,
+      newProduct: "Test serum",
+      note: "Mild redness",
+    },
+    {
+      ...entry,
+      observations: ["breakouts"],
+      newProduct: "Test serum",
+      note: "Mild redness",
+    },
+  ]);
+  await deleteSkinJournalEntry("2026-12-15");
+  expect((await readSkinJournal()).map(({ date }) => date)).toEqual([
+    "2026-12-16",
+  ]);
+  await clearLocalData();
+  expect(await readSkinJournal()).toEqual([]);
 });

@@ -10,6 +10,25 @@ const STORAGE_KEY = "app_locale";
 const SUPPORTED_LOCALES: AppLocale[] = ["en", "pl", "ua"];
 
 const enTranslations = {
+  "journal.tab": "Journal",
+  "journal.title": "Skin journal",
+  "journal.intro": "Record what changed in your skin and when.",
+  "journal.privacy":
+    "Cera saves these entries in local app storage and does not send them to a server.",
+  "journal.prompt": "What did you notice?",
+  "journal.dryness": "Dryness",
+  "journal.redness": "Redness",
+  "journal.breakouts": "Breakouts",
+  "journal.period": "Period",
+  "journal.product": "New product used today (optional)",
+  "journal.note": "Note (optional)",
+  "journal.history": "History",
+  "journal.empty": "No entries yet.",
+  "journal.failed": "Could not save your entry. Please try again.",
+  "journal.saved": "Entry saved",
+  "journal.delete": "Delete entry for {date}?",
+  "journal.loadFailed": "Could not load your journal.",
+  "journal.deleteFailed": "Could not delete the entry. Please try again.",
   "a11y.close": "Close",
   "a11y.previousMonth": "Previous month",
   "a11y.nextMonth": "Next month",
@@ -76,7 +95,7 @@ const enTranslations = {
   "settings.contactSupport": "Contact Support",
   "settings.deleteAllData": "Delete All Data",
   "settings.deleteAllDataBody":
-    "This will permanently delete all your products, routines, and history. This action cannot be undone.",
+    "This will permanently delete all your products, routines, journal entries, and history. This action cannot be undone.",
   "settings.deleteFailed": "Deletion Failed",
   "settings.deleteFailedBody":
     "Some local data could not be deleted. Please try again.",
@@ -123,6 +142,25 @@ export type TranslationKey = keyof typeof enTranslations;
 const translations = {
   en: enTranslations,
   pl: {
+    "journal.tab": "Dziennik",
+    "journal.title": "Dziennik skóry",
+    "journal.intro": "Zapisz, co zauważyłaś na skórze i kiedy.",
+    "journal.privacy":
+      "Cera zapisuje wpisy lokalnie i nie wysyła ich na serwer.",
+    "journal.prompt": "Co zauważyłaś?",
+    "journal.dryness": "Suchość",
+    "journal.redness": "Zaczerwienienie",
+    "journal.breakouts": "Wypryski",
+    "journal.period": "Okres",
+    "journal.product": "Nowy kosmetyk użyty dziś (opcjonalnie)",
+    "journal.note": "Notatka (opcjonalnie)",
+    "journal.history": "Historia",
+    "journal.empty": "Nie masz jeszcze wpisów.",
+    "journal.failed": "Nie udało się zapisać wpisu. Spróbuj ponownie.",
+    "journal.saved": "Wpis zapisany",
+    "journal.delete": "Usunąć wpis z dnia {date}?",
+    "journal.loadFailed": "Nie udało się wczytać dziennika.",
+    "journal.deleteFailed": "Nie udało się usunąć wpisu. Spróbuj ponownie.",
     "a11y.close": "Zamknij",
     "a11y.previousMonth": "Poprzedni miesiąc",
     "a11y.nextMonth": "Następny miesiąc",
@@ -189,7 +227,7 @@ const translations = {
     "settings.contactSupport": "Kontakt z pomocą",
     "settings.deleteAllData": "Usuń wszystkie dane",
     "settings.deleteAllDataBody":
-      "To trwale usunie wszystkie produkty, rutyny i historię. Tej akcji nie można cofnąć.",
+      "To trwale usunie wszystkie produkty, wpisy dziennika, rutyny i historię. Tej akcji nie można cofnąć.",
     "settings.deleteFailed": "Usuwanie nie powiodło się",
     "settings.deleteFailedBody":
       "Nie udało się usunąć części danych lokalnych. Spróbuj ponownie.",
@@ -232,6 +270,25 @@ const translations = {
     unknownProduct: "Nieznany produkt",
   },
   ua: {
+    "journal.tab": "Щоденник",
+    "journal.title": "Щоденник шкіри",
+    "journal.intro": "Записуй, що змінилося на шкірі та коли.",
+    "journal.privacy":
+      "Cera зберігає записи локально й не надсилає їх на сервер.",
+    "journal.prompt": "Що ти помітила?",
+    "journal.dryness": "Сухість",
+    "journal.redness": "Почервоніння",
+    "journal.breakouts": "Висипання",
+    "journal.period": "Менструація",
+    "journal.product": "Новий засіб, використаний сьогодні (необов’язково)",
+    "journal.note": "Нотатка (необов’язково)",
+    "journal.history": "Історія",
+    "journal.empty": "Записів поки немає.",
+    "journal.failed": "Не вдалося зберегти запис. Спробуй ще раз.",
+    "journal.saved": "Запис збережено",
+    "journal.delete": "Видалити запис за {date}?",
+    "journal.loadFailed": "Не вдалося завантажити щоденник.",
+    "journal.deleteFailed": "Не вдалося видалити запис. Спробуй ще раз.",
     "a11y.close": "Закрити",
     "a11y.previousMonth": "Попередній місяць",
     "a11y.nextMonth": "Наступний місяць",
@@ -298,7 +355,7 @@ const translations = {
     "settings.contactSupport": "Зв’язатися з підтримкою",
     "settings.deleteAllData": "Видалити всі дані",
     "settings.deleteAllDataBody":
-      "Це назавжди видалить усі продукти, рутини та історію. Цю дію не можна скасувати.",
+      "Це назавжди видалить усі продукти, записи щоденника, рутини та історію. Цю дію не можна скасувати.",
     "settings.deleteFailed": "Не вдалося видалити дані",
     "settings.deleteFailedBody":
       "Не вдалося видалити частину локальних даних. Спробуйте ще раз.",

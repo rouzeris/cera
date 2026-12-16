@@ -1,5 +1,5 @@
 import { Tabs } from "expo-router";
-import { Calendar, SprayCan, Settings } from "lucide-react-native";
+import { Calendar, NotebookPen, SprayCan, Settings } from "lucide-react-native";
 import React from "react";
 import { Platform } from "react-native";
 
@@ -63,6 +63,13 @@ export default function TabLayout() {
         options={{
           title: t("tabs.shelf"),
           tabBarIcon: ({ color }) => <SprayCan color={color} size={24} />,
+        }}
+      />
+      <Tabs.Screen
+        name="journal"
+        options={{
+          title: t("journal.tab"),
+          tabBarIcon: ({ color }) => <NotebookPen color={color} size={24} />,
         }}
       />
       <Tabs.Screen
