@@ -6,7 +6,10 @@ import {
   Alert,
   Modal,
   Pressable,
-  type TextInput,
+  StyleSheet,
+  Text as NativeText,
+  TextInput,
+  type TextStyle,
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -49,6 +52,67 @@ import { Image } from "expo-image";
 import { useCatalogSuggestions } from "@/hooks/use-catalog-suggestions";
 
 const WEEKDAY_INDEXES = [0, 1, 2, 3, 4, 5, 6];
+
+const wrappedFieldText = {
+  fontSize: 16,
+  lineHeight: 22,
+  paddingHorizontal: 16,
+  paddingVertical: 11,
+  includeFontPadding: false,
+} satisfies TextStyle;
+
+const webWrap =
+  Platform.OS === "web"
+    ? ({ whiteSpace: "pre-wrap", overflowWrap: "anywhere" } as TextStyle)
+    : undefined;
+
+function WrappedProductField({
+  label,
+  value,
+  placeholder,
+  onChangeText,
+  inputRef,
+}: {
+  label: string;
+  value: string;
+  placeholder: string;
+  onChangeText: (value: string) => void;
+  inputRef?: React.Ref<TextInput>;
+}) {
+  const { colors } = useTheme();
+
+  return (
+    <View style={{ borderRadius: 16, backgroundColor: colors.card }}>
+      {/* Size the box from the full value, including names chosen from the catalog. */}
+      <NativeText
+        accessible={false}
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        aria-hidden
+        pointerEvents="none"
+        style={[wrappedFieldText, webWrap, { opacity: 0 }]}
+      >
+        {value ? value + "\u200B" : " "}
+      </NativeText>
+      <TextInput
+        ref={inputRef}
+        accessibilityLabel={label}
+        multiline
+        scrollEnabled={false}
+        submitBehavior="submit"
+        placeholder={placeholder}
+        placeholderTextColor={colors.subtext}
+        value={value}
+        onChangeText={(text) => onChangeText(text.replace(/[\r\n]+/g, " "))}
+        style={[
+          StyleSheet.absoluteFill,
+          wrappedFieldText,
+          { textAlignVertical: "top", color: colors.text },
+        ]}
+      />
+    </View>
+  );
+}
 
 export default function AddProductScreen() {
   const router = useRouter();
@@ -397,23 +461,17 @@ export default function AddProductScreen() {
               fontSize={14}
               fontWeight="500"
               marginLeft={4}
+              marginBottom={6}
               color={colors.subtext}
             >
               {t("add.productName")}
             </Text>
-            <Input
-              borderRadius={16}
-              padding={16}
-              fontSize={16}
-              borderWidth={1}
-              borderColor="transparent"
-              backgroundColor={colors.card}
-              color={colors.text}
-              ref={productNameInput}
+            <WrappedProductField
+              label={t("add.productName")}
+              inputRef={productNameInput}
               placeholder={t("add.productNamePlaceholder")}
               value={name}
               onChangeText={handleNameChange}
-              placeholderTextColor={colors.subtext}
             />
             <VisuallyHidden
               role="status"
@@ -483,36 +541,31 @@ export default function AddProductScreen() {
             )}
           </YStack>
 
-          <YStack zIndex={10}>
+          <YStack zIndex={10} marginTop={14}>
             <Text
               fontSize={14}
               fontWeight="500"
               marginLeft={4}
+              marginBottom={6}
               color={colors.subtext}
             >
               {t("add.brand")}
             </Text>
-            <Input
-              borderRadius={16}
-              padding={16}
-              fontSize={16}
-              borderWidth={1}
-              borderColor="transparent"
-              backgroundColor={colors.card}
-              color={colors.text}
+            <WrappedProductField
+              label={t("add.brand")}
               placeholder={t("add.brandPlaceholder")}
               value={brand}
               onChangeText={setBrand}
-              placeholderTextColor={colors.subtext}
             />
           </YStack>
 
-          <XStack zIndex={0}>
+          <XStack zIndex={0} marginTop={14}>
             <YStack flex={1} marginRight={10}>
               <Text
                 fontSize={14}
                 fontWeight="500"
                 marginLeft={4}
+                marginBottom={6}
                 color={colors.subtext}
               >
                 {t("add.startDate")}
@@ -538,6 +591,7 @@ export default function AddProductScreen() {
                 fontSize={14}
                 fontWeight="500"
                 marginLeft={4}
+                marginBottom={6}
                 color={colors.subtext}
               >
                 {t("add.paoMonths")}
@@ -571,11 +625,12 @@ export default function AddProductScreen() {
             </YStack>
           </XStack>
 
-          <YStack zIndex={0} marginTop={4}>
+          <YStack zIndex={0} marginTop={14}>
             <Text
               fontSize={14}
               fontWeight="500"
               marginLeft={4}
+              marginBottom={6}
               color={colors.subtext}
             >
               {t("add.endDate")}
