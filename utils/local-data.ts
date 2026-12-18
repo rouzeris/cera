@@ -162,6 +162,21 @@ export type CreateProductInput = {
   times: TimeOfDay[];
 };
 
+export type UpdateProductInput = {
+  id: string;
+  product: Pick<
+    Product,
+    | "name"
+    | "brand"
+    | "openedAt"
+    | "periodAfterOpening"
+    | "frequency"
+    | "endDate"
+  >;
+  replacementImageUri?: string;
+  times?: TimeOfDay[];
+};
+
 /**
  * Product ids double as image filenames, so a collision would clobber another
  * product's photo. Ids only have to be unique on this device, so we check the
@@ -206,6 +221,59 @@ export function createProduct({
       return updated;
     } catch (error) {
       deleteProductImage(image);
+      throw error;
+    }
+  });
+}
+
+export function updateProduct({
+  id,
+  product: fields,
+  replacementImageUri,
+  times,
+}: UpdateProductInput) {
+  return serialized(async () => {
+    const current = await load();
+    const product = current.products.find((item) => item.id === id);
+    if (!product) throw new Error("Product no longer exists");
+
+    const assign = (time: TimeOfDay) => {
+      const ids = current.routineConfig[time];
+      if (!times) return ids;
+      if (!times.includes(time)) return ids.filter((entry) => entry !== id);
+      return ids.includes(id) ? ids : [...ids, id];
+    };
+
+    let replacement: string | undefined;
+    try {
+      if (replacementImageUri && replacementImageUri !== product.image) {
+        // Save the new photo separately until the record update succeeds.
+        replacement = persistProductImage(
+          replacementImageUri,
+          `${id}-${uniqueProductId(current.products)}`,
+        );
+      }
+      const updated: LocalData = {
+        ...current,
+        products: current.products.map((item) =>
+          item.id === id
+            ? { ...item, ...fields, image: replacement ?? item.image }
+            : item,
+        ),
+        routineConfig: {
+          morning: assign("morning"),
+          evening: assign("evening"),
+        },
+      };
+      await save(updated);
+      if (replacement && replacement !== product.image) {
+        deleteProductImage(product.image);
+      }
+      return updated;
+    } catch (error) {
+      if (replacement && replacement !== product.image) {
+        deleteProductImage(replacement);
+      }
       throw error;
     }
   });
