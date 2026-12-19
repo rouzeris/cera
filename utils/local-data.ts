@@ -41,6 +41,7 @@ export const localDataKeys = {
   legacyRoutineConfig: "routine_config",
   routineHistory: "routine_history",
   skinJournal: "skin_journal_v1",
+  skinJournalTracks: "skin_journal_tracks_v1",
 } as const;
 
 export const localDataQueryKeys = {
@@ -105,54 +106,77 @@ export const readRoutineHistory = () => serialized(loadRoutineHistory);
 
 export const skinObservations = ["dryness", "redness", "breakouts"] as const;
 export type SkinObservation = (typeof skinObservations)[number];
+export type SkinJournalTrack = "period" | "product";
 export type SkinJournalEntry = {
   date: string;
+  // Older entries combined both contexts and intentionally have no track.
+  track?: SkinJournalTrack;
   observations: SkinObservation[];
   period: boolean;
   newProduct: string;
   note: string;
 };
 
-async function loadSkinJournal(): Promise<SkinJournalEntry[]> {
-  const stored = await AsyncStorage.getItem(localDataKeys.skinJournal);
+type SkinJournalStorageKey =
+  | typeof localDataKeys.skinJournal
+  | typeof localDataKeys.skinJournalTracks;
+const journalStorageKey = (track?: SkinJournalTrack): SkinJournalStorageKey =>
+  track ? localDataKeys.skinJournalTracks : localDataKeys.skinJournal;
+
+async function loadSkinJournal(
+  key: SkinJournalStorageKey,
+): Promise<SkinJournalEntry[]> {
+  const stored = await AsyncStorage.getItem(key);
   if (!stored) return [];
   const entries: unknown = JSON.parse(stored);
   if (!Array.isArray(entries)) throw new Error("Invalid skin journal");
   return entries as SkinJournalEntry[];
 }
 
-export const readSkinJournal = () => serialized(loadSkinJournal);
+async function loadAllSkinJournal() {
+  const [legacy, tracked] = await Promise.all([
+    loadSkinJournal(localDataKeys.skinJournal),
+    loadSkinJournal(localDataKeys.skinJournalTracks),
+  ]);
+  return [...legacy, ...tracked].sort((a, b) => b.date.localeCompare(a.date));
+}
 
-function writeSkinJournal(entries: SkinJournalEntry[]) {
-  return AsyncStorage.setItem(
-    localDataKeys.skinJournal,
-    JSON.stringify(entries),
-  );
+export const readSkinJournal = () => serialized(loadAllSkinJournal);
+
+function writeSkinJournal(
+  key: SkinJournalStorageKey,
+  entries: SkinJournalEntry[],
+) {
+  return AsyncStorage.setItem(key, JSON.stringify(entries));
 }
 
 export function saveSkinJournalEntry(entry: SkinJournalEntry) {
   return serialized(async () => {
-    const current = await loadSkinJournal();
+    const key = journalStorageKey(entry.track);
+    const current = await loadSkinJournal(key);
     const updated = [
-      ...current.filter(({ date }) => date !== entry.date),
+      ...current.filter(
+        ({ date, track }) => date !== entry.date || track !== entry.track,
+      ),
       {
         ...entry,
         newProduct: entry.newProduct.trim(),
         note: entry.note.trim(),
       },
     ].sort((a, b) => b.date.localeCompare(a.date));
-    await writeSkinJournal(updated);
-    return updated;
+    await writeSkinJournal(key, updated);
+    return loadAllSkinJournal();
   });
 }
 
-export function deleteSkinJournalEntry(date: string) {
+export function deleteSkinJournalEntry(date: string, track?: SkinJournalTrack) {
   return serialized(async () => {
-    const updated = (await loadSkinJournal()).filter(
-      (entry) => entry.date !== date,
+    const key = journalStorageKey(track);
+    const updated = (await loadSkinJournal(key)).filter(
+      (entry) => entry.date !== date || entry.track !== track,
     );
-    await writeSkinJournal(updated);
-    return updated;
+    await writeSkinJournal(key, updated);
+    return loadAllSkinJournal();
   });
 }
 

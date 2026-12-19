@@ -14,14 +14,21 @@ import {
   saveSkinJournalEntry,
   skinObservations,
   type SkinJournalEntry,
+  type SkinJournalTrack,
   type SkinObservation,
 } from "@/utils/local-data";
 
 const dateKey = () => format(new Date(), "yyyy-MM-dd");
-const blank = (date: string): SkinJournalEntry => ({
+const tracks = ["period", "product"] as const;
+const trackLabel = {
+  period: "journal.trackPeriod",
+  product: "journal.trackProduct",
+} as const;
+const blank = (date: string, track: SkinJournalTrack): SkinJournalEntry => ({
   date,
+  track,
   observations: [],
-  period: false,
+  period: track === "period",
   newProduct: "",
   note: "",
 });
@@ -38,10 +45,11 @@ function JournalEditor({
   const { t } = useIntl();
   const { colors, colorScheme } = useTheme();
   const [entry, setEntry] = useState(initial);
-  const hasContent =
-    entry.observations.length > 0 ||
-    entry.period ||
-    Boolean(entry.newProduct.trim() || entry.note.trim());
+  const isProduct = entry.track === "product";
+  const hasObservation =
+    entry.observations.length > 0 || Boolean(entry.note.trim());
+  const canSave =
+    hasObservation && (!isProduct || Boolean(entry.newProduct.trim()));
   const toggleObservation = (observation: SkinObservation) =>
     setEntry((last) => ({
       ...last,
@@ -69,7 +77,23 @@ function JournalEditor({
       <Text fontSize={20} fontWeight="bold" color={colors.text}>
         {t("common.today")}
       </Text>
-      <Text color={colors.text}>{t("journal.prompt")}</Text>
+      <Text color={colors.text}>
+        {t(isProduct ? "journal.promptProduct" : "journal.promptPeriod")}
+      </Text>
+      {isProduct && (
+        <YStack gap={6}>
+          <Text color={colors.text}>{t("journal.productRequired")}</Text>
+          <TextInput
+            accessibilityLabel={t("journal.productRequired")}
+            style={fieldStyle}
+            maxLength={120}
+            value={entry.newProduct}
+            onChangeText={(newProduct) =>
+              setEntry((last) => ({ ...last, newProduct }))
+            }
+          />
+        </YStack>
+      )}
       <XStack gap={8} flexWrap="wrap">
         {skinObservations.map((observation) => {
           const selected = entry.observations.includes(observation);
@@ -90,29 +114,6 @@ function JournalEditor({
           );
         })}
       </XStack>
-      <Button
-        alignSelf="flex-start"
-        accessibilityState={{ selected: entry.period }}
-        aria-pressed={entry.period}
-        backgroundColor={colors.card}
-        borderWidth={1}
-        borderColor={entry.period ? colors.tint : colors.border}
-        color={colors.text}
-        onPress={() => setEntry((last) => ({ ...last, period: !last.period }))}
-      >
-        {entry.period ? "✓ " : ""}
-        {t("journal.period")}
-      </Button>
-      <Text color={colors.text}>{t("journal.product")}</Text>
-      <TextInput
-        accessibilityLabel={t("journal.product")}
-        style={fieldStyle}
-        maxLength={120}
-        value={entry.newProduct}
-        onChangeText={(newProduct) =>
-          setEntry((last) => ({ ...last, newProduct }))
-        }
-      />
       <Text color={colors.text}>{t("journal.note")}</Text>
       <TextInput
         accessibilityLabel={t("journal.note")}
@@ -123,10 +124,10 @@ function JournalEditor({
         onChangeText={(note) => setEntry((last) => ({ ...last, note }))}
       />
       <Button
-        disabled={!hasContent || busy}
+        disabled={!canSave || busy}
         backgroundColor={colors.tint}
         color={colorScheme === "dark" ? "#1C1917" : "#FFFFFF"}
-        opacity={!hasContent || busy ? 0.55 : 1}
+        opacity={!canSave || busy ? 0.55 : 1}
         onPress={() => onSave(entry)}
       >
         {t("common.save")}
@@ -140,6 +141,8 @@ export default function JournalScreen() {
   const { colors } = useTheme();
   const queryClient = useQueryClient();
   const [today, setToday] = useState(dateKey);
+  const [track, setTrack] = useState<SkinJournalTrack>("period");
+  const [showEarlier, setShowEarlier] = useState(false);
   useEffect(() => {
     const refresh = () => setToday(dateKey());
     const subscription = AppState.addEventListener("change", refresh);
@@ -161,19 +164,23 @@ export default function JournalScreen() {
     onSuccess: (entries) => queryClient.setQueryData(key, entries),
   });
   const remove = useMutation({
-    mutationFn: deleteSkinJournalEntry,
+    mutationFn: ({ date, track }: Pick<SkinJournalEntry, "date" | "track">) =>
+      deleteSkinJournalEntry(date, track),
     networkMode: "always",
     onSuccess: (entries) => {
       save.reset();
       queryClient.setQueryData(key, entries);
     },
   });
-  const current = journal.data?.find((entry) => entry.date === today);
+  const entries = journal.data?.filter((entry) => entry.track === track) ?? [];
+  const earlier = journal.data?.filter((entry) => !entry.track) ?? [];
+  const busy = save.isPending || remove.isPending;
   const labelDate = (date: string) => formatDate(parseISO(date), "productDate");
-  const confirmDelete = (date: string) => {
-    const title = t("journal.delete", { date: labelDate(date) });
+  const confirmDelete = (entry: SkinJournalEntry) => {
+    const title = t("journal.delete", { date: labelDate(entry.date) });
+    const target = { date: entry.date, track: entry.track };
     if (Platform.OS === "web") {
-      if (window.confirm(title)) remove.mutate(date);
+      if (window.confirm(title)) remove.mutate(target);
       return;
     }
     Alert.alert(title, undefined, [
@@ -181,10 +188,48 @@ export default function JournalScreen() {
       {
         text: t("common.delete"),
         style: "destructive",
-        onPress: () => remove.mutate(date),
+        onPress: () => remove.mutate(target),
       },
     ]);
   };
+  const historyCard = (entry: SkinJournalEntry) => (
+    <YStack
+      key={`${entry.track ?? "earlier"}:${entry.date}`}
+      padding={16}
+      gap={8}
+      borderRadius={18}
+      backgroundColor={colors.card}
+    >
+      <Text color={colors.text} fontWeight="bold">
+        {labelDate(entry.date)}
+      </Text>
+      {!!(entry.observations.length || (!entry.track && entry.period)) && (
+        <Text color={colors.text}>
+          {[
+            ...entry.observations.map((observation) =>
+              t(`journal.${observation}`),
+            ),
+            ...(!entry.track && entry.period ? [t("journal.period")] : []),
+          ].join(" · ")}
+        </Text>
+      )}
+      {!!entry.newProduct && (
+        <Text color={colors.text}>{entry.newProduct}</Text>
+      )}
+      {!!entry.note && <Text color={colors.subtext}>{entry.note}</Text>}
+      <Button
+        alignSelf="flex-start"
+        accessibilityLabel={t("journal.delete", {
+          date: labelDate(entry.date),
+        })}
+        disabled={busy}
+        onPress={() => confirmDelete(entry)}
+      >
+        {t("common.delete")}
+      </Button>
+    </YStack>
+  );
+
   return (
     <SafeAreaView
       edges={["top"]}
@@ -211,22 +256,56 @@ export default function JournalScreen() {
               </Button>
             </YStack>
           )}
-          {journal.isSuccess && (
-            <JournalEditor
-              key={JSON.stringify(current ?? today)}
-              initial={current ?? blank(today)}
-              busy={save.isPending || remove.isPending}
-              onSave={(entry) => {
-                remove.reset();
-                const date = dateKey();
-                if (date !== today) {
-                  setToday(date);
-                  return;
-                }
-                save.mutate(entry);
-              }}
-            />
-          )}
+          <XStack gap={8} flexWrap="wrap">
+            {tracks.map((option) => (
+              <Button
+                key={option}
+                flexGrow={1}
+                borderColor={track === option ? colors.tint : colors.border}
+                borderWidth={1}
+                backgroundColor={colors.card}
+                color={colors.text}
+                aria-pressed={track === option}
+                accessibilityState={{ selected: track === option }}
+                disabled={busy}
+                onPress={() => {
+                  if (option === track) return;
+                  save.reset();
+                  remove.reset();
+                  setTrack(option);
+                }}
+              >
+                {t(trackLabel[option])}
+              </Button>
+            ))}
+          </XStack>
+          {journal.isSuccess &&
+            tracks.map((option) => {
+              const current = journal.data.find(
+                (entry) => entry.date === today && entry.track === option,
+              );
+              return (
+                <YStack
+                  key={option}
+                  display={track === option ? "flex" : "none"}
+                >
+                  <JournalEditor
+                    key={JSON.stringify(current ?? today)}
+                    initial={current ?? blank(today, option)}
+                    busy={busy}
+                    onSave={(entry) => {
+                      remove.reset();
+                      const date = dateKey();
+                      if (date !== today) {
+                        setToday(date);
+                        return;
+                      }
+                      save.mutate(entry);
+                    }}
+                  />
+                </YStack>
+              );
+            })}
           {save.isError && (
             <Text role="alert" color={colors.error}>
               {t("journal.failed")}
@@ -254,46 +333,27 @@ export default function JournalScreen() {
           >
             {t("journal.history")}
           </Text>
-          {journal.isSuccess && journal.data.length === 0 && (
+          {journal.isSuccess && entries.length === 0 && (
             <Text color={colors.subtext}>{t("journal.empty")}</Text>
           )}
-          {journal.data?.map((entry) => (
-            <YStack
-              key={entry.date}
-              padding={16}
-              gap={8}
-              borderRadius={18}
-              backgroundColor={colors.card}
-            >
-              <Text color={colors.text} fontWeight="bold">
-                {labelDate(entry.date)}
-              </Text>
-              {!!(entry.observations.length || entry.period) && (
-                <Text color={colors.text}>
-                  {[
-                    ...entry.observations.map((observation) =>
-                      t(`journal.${observation}`),
-                    ),
-                    ...(entry.period ? [t("journal.period")] : []),
-                  ].join(" · ")}
-                </Text>
-              )}
-              {!!entry.newProduct && (
-                <Text color={colors.text}>{entry.newProduct}</Text>
-              )}
-              {!!entry.note && <Text color={colors.subtext}>{entry.note}</Text>}
+          {entries.map(historyCard)}
+          {earlier.length > 0 && (
+            <YStack gap={8}>
               <Button
-                alignSelf="flex-start"
-                accessibilityLabel={t("journal.delete", {
-                  date: labelDate(entry.date),
-                })}
-                disabled={remove.isPending || save.isPending}
-                onPress={() => confirmDelete(entry.date)}
+                aria-expanded={showEarlier}
+                accessibilityState={{ expanded: showEarlier }}
+                onPress={() => setShowEarlier((visible) => !visible)}
               >
-                {t("common.delete")}
+                {t("journal.earlier")} ({earlier.length})
               </Button>
+              {showEarlier && (
+                <>
+                  <Text color={colors.subtext}>{t("journal.earlierHint")}</Text>
+                  {earlier.map(historyCard)}
+                </>
+              )}
             </YStack>
-          ))}
+          )}
         </YStack>
       </ScrollView>
     </SafeAreaView>

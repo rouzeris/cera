@@ -16,6 +16,14 @@ const enTranslations = {
   "journal.privacy":
     "Cera saves these entries in local app storage and does not send them to a server.",
   "journal.prompt": "What did you notice?",
+  "journal.trackPeriod": "During my period",
+  "journal.trackProduct": "After a new product",
+  "journal.promptPeriod": "How did your skin feel during your period today?",
+  "journal.promptProduct": "What did you notice after using the new product?",
+  "journal.productRequired": "Name of the new product",
+  "journal.earlier": "Earlier entries",
+  "journal.earlierHint":
+    "These entries were saved before the journal was split.",
   "journal.dryness": "Dryness",
   "journal.redness": "Redness",
   "journal.breakouts": "Breakouts",
@@ -148,6 +156,13 @@ const translations = {
     "journal.privacy":
       "Cera zapisuje wpisy lokalnie i nie wysyła ich na serwer.",
     "journal.prompt": "Co zauważyłaś?",
+    "journal.trackPeriod": "Podczas okresu",
+    "journal.trackProduct": "Po nowym kosmetyku",
+    "journal.promptPeriod": "Jak czuła się dziś Twoja skóra podczas okresu?",
+    "journal.promptProduct": "Co zauważyłaś po użyciu nowego kosmetyku?",
+    "journal.productRequired": "Nazwa nowego kosmetyku",
+    "journal.earlier": "Wcześniejsze wpisy",
+    "journal.earlierHint": "Te wpisy zapisano przed rozdzieleniem dziennika.",
     "journal.dryness": "Suchość",
     "journal.redness": "Zaczerwienienie",
     "journal.breakouts": "Wypryski",
@@ -276,6 +291,14 @@ const translations = {
     "journal.privacy":
       "Cera зберігає записи локально й не надсилає їх на сервер.",
     "journal.prompt": "Що ти помітила?",
+    "journal.trackPeriod": "Під час менструації",
+    "journal.trackProduct": "Після нового засобу",
+    "journal.promptPeriod":
+      "Як почувалася твоя шкіра сьогодні під час менструації?",
+    "journal.promptProduct": "Що ти помітила після використання нового засобу?",
+    "journal.productRequired": "Назва нового засобу",
+    "journal.earlier": "Попередні записи",
+    "journal.earlierHint": "Ці записи збережено до поділу щоденника.",
     "journal.dryness": "Сухість",
     "journal.redness": "Почервоніння",
     "journal.breakouts": "Висипання",

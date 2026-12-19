@@ -216,3 +216,51 @@ test("keeps local journal observations ordered and updates the same day", async 
   await clearLocalData();
   expect(await readSkinJournal()).toEqual([]);
 });
+
+test("keeps period, cosmetic, and earlier entries independent on the same day", async () => {
+  const date = "2026-12-19";
+  const earlier = {
+    date,
+    observations: ["redness" as const],
+    period: true,
+    newProduct: "Earlier serum",
+    note: "Old note",
+  };
+  const period = {
+    ...earlier,
+    track: "period" as const,
+    newProduct: "",
+    note: "Period note",
+  };
+  const product = {
+    ...earlier,
+    track: "product" as const,
+    period: false,
+    newProduct: "New serum",
+    note: "Product note",
+  };
+
+  await saveSkinJournalEntry(earlier);
+  const oldStorage = storage.get(localDataKeys.skinJournal);
+  await Promise.all([
+    saveSkinJournalEntry(period),
+    saveSkinJournalEntry(product),
+  ]);
+  await saveSkinJournalEntry({ ...period, note: "Edited period note" });
+  expect(await readSkinJournal()).toEqual(
+    expect.arrayContaining([
+      earlier,
+      product,
+      { ...period, note: "Edited period note" },
+    ]),
+  );
+  expect(await readSkinJournal()).toHaveLength(3);
+  expect(storage.get(localDataKeys.skinJournal)).toBe(oldStorage);
+
+  await deleteSkinJournalEntry(date, "period");
+  expect(await readSkinJournal()).toEqual([earlier, product]);
+  await deleteSkinJournalEntry(date);
+  expect(await readSkinJournal()).toEqual([product]);
+  await clearLocalData();
+  expect(await readSkinJournal()).toEqual([]);
+});
