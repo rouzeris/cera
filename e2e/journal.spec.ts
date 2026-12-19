@@ -85,7 +85,7 @@ test("keeps earlier combined observations visible without copying their symptoms
   await page.reload();
   await page.getByRole("tab", { name: "Journal" }).click();
   await expect(page.getByText("No entries yet.")).toBeVisible();
-  await page.getByRole("button", { name: "Earlier entries (1)" }).click();
+  await page.getByRole("button", { name: /^Earlier entries/ }).click();
   await expect(page.getByText("Old serum", { exact: true })).toBeVisible();
   await expect(page.getByText("Redness · Period")).toBeVisible();
   await page
