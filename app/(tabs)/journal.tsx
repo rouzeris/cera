@@ -143,6 +143,7 @@ export default function JournalScreen() {
   const [today, setToday] = useState(dateKey);
   const [track, setTrack] = useState<SkinJournalTrack>("period");
   const [showEarlier, setShowEarlier] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState<string | null>(null);
   useEffect(() => {
     const refresh = () => setToday(dateKey());
     const subscription = AppState.addEventListener("change", refresh);
@@ -173,6 +174,21 @@ export default function JournalScreen() {
     },
   });
   const entries = journal.data?.filter((entry) => entry.track === track) ?? [];
+  const productKey = (name: string) => name.trim().toLowerCase();
+  const products = new Map<string, string>();
+  if (track === "product") {
+    for (const entry of entries) {
+      const key = productKey(entry.newProduct);
+      if (key && !products.has(key)) products.set(key, entry.newProduct);
+    }
+  }
+  const activeProduct =
+    products.size > 1 && selectedProduct && products.has(selectedProduct)
+      ? selectedProduct
+      : null;
+  const timeline = activeProduct
+    ? entries.filter((entry) => productKey(entry.newProduct) === activeProduct)
+    : entries;
   const earlier = journal.data?.filter((entry) => !entry.track) ?? [];
   const busy = save.isPending || remove.isPending;
   const labelDate = (date: string) => formatDate(parseISO(date), "productDate");
@@ -331,12 +347,94 @@ export default function JournalScreen() {
             fontWeight="bold"
             color={colors.text}
           >
-            {t("journal.history")}
+            {t(
+              track === "period"
+                ? "journal.timelinePeriod"
+                : "journal.timelineProduct",
+            )}
           </Text>
-          {journal.isSuccess && entries.length === 0 && (
+          {journal.isSuccess && timeline.length === 0 && (
             <Text color={colors.subtext}>{t("journal.empty")}</Text>
           )}
-          {entries.map(historyCard)}
+          {products.size > 1 && (
+            <XStack gap={8} flexWrap="wrap">
+              {[[null, t("journal.allProducts")] as const, ...products].map(
+                ([key, name]) => (
+                  <Button
+                    key={key === null ? "all" : `product:${key}`}
+                    aria-pressed={key === activeProduct}
+                    accessibilityState={{ selected: key === activeProduct }}
+                    backgroundColor={colors.card}
+                    borderColor={
+                      key === activeProduct ? colors.tint : colors.border
+                    }
+                    borderWidth={1}
+                    color={colors.text}
+                    maxWidth="100%"
+                    minHeight={44}
+                    height="auto"
+                    paddingVertical={8}
+                    onPress={() => setSelectedProduct(key)}
+                  >
+                    {name}
+                  </Button>
+                ),
+              )}
+            </XStack>
+          )}
+          {timeline.length > 0 && (
+            <YStack gap={8} testID="skin-timeline">
+              <Text color={colors.subtext}>{t("journal.timelineHint")}</Text>
+              <YStack>
+                {timeline.map((entry, index) => {
+                  const first = index === 0;
+                  const last = index === timeline.length - 1;
+                  return (
+                    <XStack key={entry.date} testID="skin-timeline-day" gap={8}>
+                      <YStack
+                        width={16}
+                        flexShrink={0}
+                        alignItems="center"
+                        alignSelf="stretch"
+                        pointerEvents="none"
+                        aria-hidden
+                      >
+                        {!(first && last) && (
+                          <YStack
+                            testID="skin-timeline-line"
+                            position="absolute"
+                            left={7}
+                            width={2}
+                            top={first ? 22 : 0}
+                            bottom={last ? undefined : 0}
+                            height={last ? 22 : undefined}
+                            backgroundColor={colors.tint}
+                            opacity={0.45}
+                          />
+                        )}
+                        <YStack
+                          position="absolute"
+                          left={3}
+                          top={17}
+                          width={10}
+                          height={10}
+                          borderRadius={5}
+                          backgroundColor={colors.tint}
+                        />
+                      </YStack>
+                      <YStack
+                        flex={1}
+                        minWidth={0}
+                        paddingBottom={last ? 0 : 10}
+                      >
+                        {historyCard(entry)}
+                      </YStack>
+                    </XStack>
+                  );
+                })}
+              </YStack>
+            </YStack>
+          )}
           {earlier.length > 0 && (
             <YStack gap={8}>
               <Button

@@ -95,3 +95,85 @@ test("keeps earlier combined observations visible without copying their symptoms
     page.getByRole("textbox", { name: "Name of the new product" }),
   ).toHaveValue("");
 });
+
+test("shows separate dated timelines and filters cosmetic entries by name", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 393, height: 695 });
+  await page.goto("/");
+  await page.evaluate(() => {
+    localStorage.setItem(
+      "skin_journal_tracks_v1",
+      JSON.stringify([
+        {
+          date: "2026-12-17",
+          track: "period",
+          observations: ["redness"],
+          period: true,
+          newProduct: "",
+          note: "First period observation",
+        },
+        {
+          date: "2026-12-19",
+          track: "period",
+          observations: ["dryness"],
+          period: true,
+          newProduct: "",
+          note: "Second period observation",
+        },
+        {
+          date: "2026-12-17",
+          track: "product",
+          observations: ["dryness"],
+          period: false,
+          newProduct: "Sample serum",
+          note: "First cosmetic observation",
+        },
+        {
+          date: "2026-12-18",
+          track: "product",
+          observations: ["breakouts"],
+          period: false,
+          newProduct: "Sample cream",
+          note: "Different cosmetic observation",
+        },
+        {
+          date: "2026-12-19",
+          track: "product",
+          observations: ["redness"],
+          period: false,
+          newProduct: "sample serum",
+          note: "Second cosmetic observation",
+        },
+      ]),
+    );
+  });
+  await page.reload();
+  await page.getByRole("tab", { name: "Journal" }).click();
+  const timeline = page.getByTestId("skin-timeline");
+  const days = timeline.getByTestId("skin-timeline-day");
+  await expect(
+    page.getByRole("heading", { name: "Skin changes during your period" }),
+  ).toBeVisible();
+  await expect(days).toHaveCount(2);
+  await expect(days.first()).toContainText("Second period observation");
+  await expect(days.last()).toContainText("First period observation");
+  await expect(
+    timeline.getByTestId("skin-timeline-line").first(),
+  ).toBeVisible();
+
+  await page
+    .getByRole("button", { name: "After a new product", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Skin changes after a new product" }),
+  ).toBeVisible();
+  await expect(days).toHaveCount(3);
+  await page.getByRole("button", { name: /^sample serum$/i }).click();
+  await expect(days).toHaveCount(2);
+  await expect(days.first()).toContainText("Second cosmetic observation");
+  await expect(days.last()).toContainText("First cosmetic observation");
+  await expect(timeline).not.toContainText("Different cosmetic observation");
+  await page.getByRole("button", { name: "All products" }).click();
+  await expect(days).toHaveCount(3);
+});
