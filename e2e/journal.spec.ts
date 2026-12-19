@@ -38,7 +38,9 @@ test("records and edits two separate observations offline on the same day", asyn
   await expect(note).toHaveValue("Period observation");
   await save.click();
   await expect(
-    page.getByText("Period observation", { exact: true }),
+    page
+      .getByText("Period observation", { exact: true })
+      .and(page.locator("span")),
   ).toBeVisible();
   await expect(page.getByText("Test serum", { exact: true })).toHaveCount(0);
   await context.setOffline(false);
@@ -47,7 +49,9 @@ test("records and edits two separate observations offline on the same day", asyn
   await note.fill("Edited period observation");
   await save.click();
   await expect(
-    page.getByText("Edited period observation", { exact: true }),
+    page
+      .getByText("Edited period observation", { exact: true })
+      .and(page.locator("span")),
   ).toBeVisible();
 
   await product.click();
