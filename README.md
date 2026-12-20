@@ -12,6 +12,7 @@ remain informational. Source scans do not replace rendered accessibility checks.
 Shared detector settings live in `.impeccable/config.json`. Inter is allowed
 because it is specified in `DESIGN.md`; other font warnings remain enabled.
 Automatic design hooks are disabled. Run checks manually or review the CI results.
+Agents use Impeccable only on explicit request or to address findings from CI.
 
 ## Project info
 
