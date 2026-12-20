@@ -1,29 +1,33 @@
+const burgundy = "#250506";
+const seaSand = "#FFF4E4";
+const wine = "#68191E";
+
 export const Colors = {
   light: {
-    text: "#292524", // Stone 800
-    background: "#FAFAF9", // Stone 50
-    tint: "#E11D48", // Rose 600
-    onTint: "#FFFFFF",
-    tabIconDefault: "#A8A29E", // Stone 400
-    tabIconSelected: "#E11D48", // Rose 600
-    card: "#FFFFFF",
-    border: "#E7E5E4", // Stone 200
+    text: burgundy,
+    background: seaSand,
+    tint: wine,
+    onTint: seaSand,
+    tabIconDefault: "#795D57",
+    tabIconSelected: wine,
+    card: "#F9E8D8",
+    border: "#D5B6A9",
     error: "#EF4444",
     success: "#10B981",
-    subtext: "#78716C", // Stone 500
+    subtext: "#674944",
   },
   dark: {
-    text: "#FAFAF9", // Stone 50
-    background: "#250506",
-    tint: "#F6C8B2",
-    onTint: "#250506",
-    tabIconDefault: "#78716C", // Stone 500
-    tabIconSelected: "#F6C8B2",
-    card: "#292524", // Stone 800
-    border: "#44403C", // Stone 700
+    text: seaSand,
+    background: burgundy,
+    tint: seaSand,
+    onTint: burgundy,
+    tabIconDefault: "#BD9B92",
+    tabIconSelected: seaSand,
+    card: "#3A1617",
+    border: "#674344",
     error: "#F87171",
     success: "#34D399",
-    subtext: "#A8A29E", // Stone 400
+    subtext: "#D7B5AA",
   },
 };
 

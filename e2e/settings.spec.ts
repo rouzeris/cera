@@ -36,7 +36,7 @@ test.describe("Settings & Preferences", () => {
     expect(theme).toBe("light");
   });
 
-  test("uses the chosen dark background without changing the light background", async ({
+  test("renders the burgundy and cream palette in both themes", async ({
     page,
   }) => {
     const tabBar = page.getByRole("tablist").locator("..");
@@ -45,12 +45,12 @@ test.describe("Settings & Preferences", () => {
     const activeTab = page
       .getByRole("tab", { name: "Settings" })
       .getByText("Settings");
-    await expect(activeTab).toHaveCSS("color", "rgb(246, 200, 178)");
+    await expect(activeTab).toHaveCSS("color", "rgb(255, 244, 228)");
     await page.reload();
     await expect(tabBar).toHaveCSS("background-color", "rgb(37, 5, 6)");
     await page.getByText("Light", { exact: true }).click();
-    await expect(tabBar).toHaveCSS("background-color", "rgb(250, 250, 249)");
-    await expect(activeTab).toHaveCSS("color", "rgb(225, 29, 72)");
+    await expect(tabBar).toHaveCSS("background-color", "rgb(255, 244, 228)");
+    await expect(activeTab).toHaveCSS("color", "rgb(104, 25, 30)");
   });
 
   test("access legal and support options", async ({ page }) => {
