@@ -11,8 +11,7 @@ remain informational. Source scans do not replace rendered accessibility checks.
 
 Shared detector settings live in `.impeccable/config.json`. Inter is allowed
 because it is specified in `DESIGN.md`; other font warnings remain enabled.
-Codex design hooks are in `.codex/hooks.json`; reload Codex and approve them
-through `/hooks` to enable automatic checks. Local consent is not committed.
+Automatic design hooks are disabled. Run checks manually or review the CI results.
 
 ## Project info
 
