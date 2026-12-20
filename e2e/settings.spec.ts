@@ -36,6 +36,18 @@ test.describe("Settings & Preferences", () => {
     expect(theme).toBe("light");
   });
 
+  test("uses the chosen dark background without changing the light background", async ({
+    page,
+  }) => {
+    const tabBar = page.getByRole("tablist").locator("..");
+    await page.getByText("Dark", { exact: true }).click();
+    await expect(tabBar).toHaveCSS("background-color", "rgb(37, 5, 6)");
+    await page.reload();
+    await expect(tabBar).toHaveCSS("background-color", "rgb(37, 5, 6)");
+    await page.getByText("Light", { exact: true }).click();
+    await expect(tabBar).toHaveCSS("background-color", "rgb(250, 250, 249)");
+  });
+
   test("access legal and support options", async ({ page }) => {
     // 1. Verify support options
     await expect(page.getByText("Contact Support")).toBeVisible();

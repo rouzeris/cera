@@ -13,7 +13,7 @@ export const Colors = {
   },
   dark: {
     text: "#FAFAF9", // Stone 50
-    background: "#1C1917", // Stone 900
+    background: "#250506",
     tint: "#FB7185", // Rose 400 (lighter for dark mode)
     tabIconDefault: "#78716C", // Stone 500
     tabIconSelected: "#FB7185", // Rose 400
