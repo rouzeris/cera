@@ -48,6 +48,9 @@ import * as ImagePicker from "expo-image-picker";
 import { Image } from "expo-image";
 import { useCatalogSuggestions } from "@/hooks/use-catalog-suggestions";
 
+import { ProductAreaPicker } from "@/components/ProductAreaPicker";
+import type { ProductArea } from "@/utils/product-area";
+
 const WEEKDAY_INDEXES = [0, 1, 2, 3, 4, 5, 6];
 
 export default function AddProductScreen() {
@@ -58,6 +61,7 @@ export default function AddProductScreen() {
   const savePending = useRef(false);
   const productNameInput = useRef<TextInput>(null);
 
+  const [area, setArea] = useState<ProductArea>();
   const [brand, setBrand] = useState("");
   const [name, setName] = useState("");
   const [pao, setPao] = useState("12");
@@ -181,6 +185,7 @@ export default function AddProductScreen() {
     const product = {
       brand,
       name,
+      area,
       openedAt: openedAt.toISOString(),
       periodAfterOpening: parseInt(pao) || 12,
       frequency,
@@ -506,6 +511,13 @@ export default function AddProductScreen() {
               placeholderTextColor={colors.subtext}
             />
           </YStack>
+
+          <ProductAreaPicker
+            value={area}
+            onChange={(value) =>
+              setArea(value === "unassigned" ? undefined : value)
+            }
+          />
 
           <XStack zIndex={0}>
             <YStack flex={1} marginRight={10}>

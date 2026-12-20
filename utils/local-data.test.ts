@@ -264,3 +264,26 @@ test("keeps period, cosmetic, and earlier entries independent on the same day", 
   await clearLocalData();
   expect(await readSkinJournal()).toEqual([]);
 });
+
+test("keeps multiple product observations per day and deletes only the selected entry", async () => {
+  const date = "2026-12-20";
+  const shared = {
+    date,
+    track: "product" as const,
+    period: false,
+    observations: ["dryness" as const],
+    note: "Original",
+  };
+  const face = { ...shared, area: "face" as const, newProduct: "Test serum" };
+  const body = { ...shared, area: "body" as const, newProduct: "Test serum" };
+  const second = { ...face, newProduct: "Test cream" };
+  await Promise.all([face, body, second].map(saveSkinJournalEntry));
+  const revised = { ...face, newProduct: "test  SERUM", note: "Edited" };
+  await saveSkinJournalEntry(revised);
+  expect(await readSkinJournal()).toEqual(
+    expect.arrayContaining([body, second, revised]),
+  );
+  expect(await readSkinJournal()).toHaveLength(3);
+  await deleteSkinJournalEntry(date, "product", face);
+  expect(await readSkinJournal()).toEqual([body, second]);
+});

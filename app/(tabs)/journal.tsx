@@ -4,6 +4,13 @@ import { useEffect, useState } from "react";
 import { Alert, AppState, Platform, TextInput } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button, ScrollView, Text, XStack, YStack } from "tamagui";
+import { ProductAreaPicker } from "@/components/ProductAreaPicker";
+import { useCosmetics } from "@/context/cosmetics";
+import {
+  cosmeticNameKey as productKey,
+  productAreaKey,
+  type ProductAreaFilter,
+} from "@/utils/product-area";
 import { PageTitleBar } from "@/components/PageTitleBar";
 import { useIntl } from "@/context/intl";
 import { useTheme } from "@/context/theme";
@@ -13,6 +20,7 @@ import {
   readSkinJournal,
   saveSkinJournalEntry,
   skinObservations,
+  skinJournalEntryKey,
   type SkinJournalEntry,
   type SkinJournalTrack,
   type SkinObservation,
@@ -37,15 +45,28 @@ function JournalEditor({
   initial,
   busy,
   onSave,
+  newEntry,
 }: {
   initial: SkinJournalEntry;
   busy: boolean;
   onSave: (entry: SkinJournalEntry) => void;
+  newEntry?: () => void;
 }) {
   const { t } = useIntl();
   const { colors, colorScheme } = useTheme();
   const [entry, setEntry] = useState(initial);
   const isProduct = entry.track === "product";
+  const { products } = useCosmetics();
+  const suggestions = isProduct
+    ? products
+        .filter(
+          (p) =>
+            productAreaKey(p.area) === productAreaKey(entry.area) &&
+            productKey(p.name) !== productKey(entry.newProduct) &&
+            productKey(p.name).includes(productKey(entry.newProduct)),
+        )
+        .slice(0, 6)
+    : [];
   const hasObservation =
     entry.observations.length > 0 || Boolean(entry.note.trim());
   const canSave =
@@ -92,6 +113,31 @@ function JournalEditor({
               setEntry((last) => ({ ...last, newProduct }))
             }
           />
+          {suggestions.length > 0 && (
+            <>
+              <Text color={colors.subtext}>
+                {t("journal.chooseShelfProduct")}
+              </Text>
+              <XStack gap={6} flexWrap="wrap">
+                {suggestions.map((p) => (
+                  <Button
+                    key={p.id}
+                    size="$3"
+                    onPress={() =>
+                      setEntry((last) => ({ ...last, newProduct: p.name }))
+                    }
+                  >
+                    {p.name}
+                  </Button>
+                ))}
+              </XStack>
+            </>
+          )}
+          {newEntry && (
+            <Button alignSelf="flex-start" onPress={newEntry}>
+              {t("journal.newEntry")}
+            </Button>
+          )}
         </YStack>
       )}
       <XStack gap={8} flexWrap="wrap">
@@ -138,11 +184,14 @@ function JournalEditor({
 
 export default function JournalScreen() {
   const { t, formatDate } = useIntl();
-  const { colors } = useTheme();
+  const { colors, showProductTimelines } = useTheme();
   const queryClient = useQueryClient();
   const [today, setToday] = useState(dateKey);
   const [track, setTrack] = useState<SkinJournalTrack>("period");
   const [showEarlier, setShowEarlier] = useState(false);
+  const [selectedArea, setSelectedArea] = useState<ProductAreaFilter>();
+  const [editorProduct, setEditorProduct] = useState<string | null>();
+  const [editorVersion, setEditorVersion] = useState(0);
   const [selectedProduct, setSelectedProduct] = useState<string | null>(null);
   useEffect(() => {
     const refresh = () => setToday(dateKey());
@@ -162,19 +211,36 @@ export default function JournalScreen() {
   const save = useMutation({
     mutationFn: saveSkinJournalEntry,
     networkMode: "always",
-    onSuccess: (entries) => queryClient.setQueryData(key, entries),
+    onSuccess: (entries, entry) => {
+      if (entry.track === "product")
+        setEditorProduct(skinJournalEntryKey(entry));
+      queryClient.setQueryData(key, entries);
+    },
   });
   const remove = useMutation({
-    mutationFn: ({ date, track }: Pick<SkinJournalEntry, "date" | "track">) =>
-      deleteSkinJournalEntry(date, track),
+    mutationFn: (entry: SkinJournalEntry) =>
+      deleteSkinJournalEntry(entry.date, entry.track, entry),
     networkMode: "always",
     onSuccess: (entries) => {
       save.reset();
       queryClient.setQueryData(key, entries);
     },
   });
-  const entries = journal.data?.filter((entry) => entry.track === track) ?? [];
-  const productKey = (name: string) => name.trim().toLowerCase();
+  const productEntries =
+    journal.data?.filter((entry) => entry.track === "product") ?? [];
+  const hasUnassigned = productEntries.some(
+    (entry) => productAreaKey(entry.area) === "unassigned",
+  );
+  const area = selectedArea ?? (hasUnassigned ? "unassigned" : "face");
+  const areaEntries = productEntries.filter(
+    (entry) => productAreaKey(entry.area) === area,
+  );
+  const todayProducts = areaEntries.filter((entry) => entry.date === today);
+  const entries =
+    track === "product"
+      ? areaEntries
+      : (journal.data?.filter((entry) => entry.track === "period") ?? []);
+  const showTimeline = track === "period" || showProductTimelines;
   const products = new Map<string, string>();
   if (track === "product") {
     for (const entry of entries) {
@@ -194,7 +260,7 @@ export default function JournalScreen() {
   const labelDate = (date: string) => formatDate(parseISO(date), "productDate");
   const confirmDelete = (entry: SkinJournalEntry) => {
     const title = t("journal.delete", { date: labelDate(entry.date) });
-    const target = { date: entry.date, track: entry.track };
+    const target = entry;
     if (Platform.OS === "web") {
       if (window.confirm(title)) remove.mutate(target);
       return;
@@ -210,7 +276,7 @@ export default function JournalScreen() {
   };
   const historyCard = (entry: SkinJournalEntry) => (
     <YStack
-      key={`${entry.track ?? "earlier"}:${entry.date}`}
+      key={skinJournalEntryKey(entry)}
       padding={16}
       gap={8}
       borderRadius={18}
@@ -295,19 +361,74 @@ export default function JournalScreen() {
               </Button>
             ))}
           </XStack>
+          {track === "product" && (
+            <ProductAreaPicker
+              value={area}
+              showUnassigned={hasUnassigned || area === "unassigned"}
+              onChange={(value) => {
+                if (busy || value === area) return;
+                setSelectedArea(value);
+                setSelectedProduct(null);
+                setEditorProduct(undefined);
+                save.reset();
+              }}
+            />
+          )}
+          {track === "product" && todayProducts.length > 1 && (
+            <XStack gap={6} flexWrap="wrap">
+              {todayProducts.map((entry) => {
+                const id = skinJournalEntryKey(entry);
+                return (
+                  <Button
+                    key={id}
+                    size="$3"
+                    disabled={busy}
+                    onPress={() => setEditorProduct(id)}
+                  >
+                    {entry.newProduct}
+                  </Button>
+                );
+              })}
+            </XStack>
+          )}
           {journal.isSuccess &&
             tracks.map((option) => {
-              const current = journal.data.find(
-                (entry) => entry.date === today && entry.track === option,
-              );
+              const current =
+                option === "period"
+                  ? journal.data.find(
+                      (entry) => entry.date === today && entry.track === option,
+                    )
+                  : editorProduct === null
+                    ? undefined
+                    : (todayProducts.find(
+                        (entry) => skinJournalEntryKey(entry) === editorProduct,
+                      ) ?? todayProducts[0]);
+              const initial = current ?? {
+                ...blank(today, option),
+                ...(option === "product" && area !== "unassigned"
+                  ? { area }
+                  : {}),
+              };
               return (
                 <YStack
                   key={option}
                   display={track === option ? "flex" : "none"}
                 >
                   <JournalEditor
-                    key={JSON.stringify(current ?? today)}
-                    initial={current ?? blank(today, option)}
+                    key={JSON.stringify([
+                      initial,
+                      option === "product" ? editorVersion : 0,
+                    ])}
+                    initial={initial}
+                    newEntry={
+                      option === "product" && current && !busy
+                        ? () => {
+                            setEditorProduct(null);
+                            setEditorVersion((version) => version + 1);
+                            save.reset();
+                          }
+                        : undefined
+                    }
                     busy={busy}
                     onSave={(entry) => {
                       remove.reset();
@@ -382,7 +503,10 @@ export default function JournalScreen() {
               )}
             </XStack>
           )}
-          {timeline.length > 0 && (
+          {!showTimeline && timeline.length > 0 && (
+            <YStack gap={10}>{timeline.map(historyCard)}</YStack>
+          )}
+          {showTimeline && timeline.length > 0 && (
             <YStack gap={8} testID="skin-timeline">
               <Text color={colors.subtext}>{t("journal.timelineHint")}</Text>
               <YStack>
@@ -390,7 +514,11 @@ export default function JournalScreen() {
                   const first = index === 0;
                   const last = index === timeline.length - 1;
                   return (
-                    <XStack key={entry.date} testID="skin-timeline-day" gap={8}>
+                    <XStack
+                      key={skinJournalEntryKey(entry)}
+                      testID="skin-timeline-day"
+                      gap={8}
+                    >
                       <YStack
                         width={16}
                         flexShrink={0}

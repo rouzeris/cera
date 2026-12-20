@@ -1,7 +1,11 @@
+import { ProductAreaPicker } from "@/components/ProductAreaPicker";
+import { productAreaKey, type ProductAreaFilter } from "@/utils/product-area";
+
 import React, { useState, useMemo, useCallback } from "react";
 import { Alert, FlatList, Platform } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { YStack, XStack, Text } from "tamagui";
+import { Button } from "tamagui";
 import { useCosmetics, Product } from "@/context/cosmetics";
 import { useTheme } from "@/context/theme";
 import { useIntl } from "@/context/intl";
@@ -418,13 +422,18 @@ const NoConflictsBadge = ({
 };
 
 export default function ShelfScreen() {
-  const { products, removeProduct } = useCosmetics();
+  const { products, removeProduct, changeProductArea } = useCosmetics();
   const router = useRouter();
   const { colors, showDetailedConflicts } = useTheme();
   const { t } = useIntl();
   const [expandedConflict, setExpandedConflict] = useState<number | null>(null);
   const [showAllConflicts, setShowAllConflicts] = useState(false);
 
+  const [area, setArea] = useState<ProductAreaFilter>();
+  const [editingArea, setEditingArea] = useState<string>();
+  const visibleProducts = area
+    ? products.filter((item) => productAreaKey(item.area) === area)
+    : products;
   const conflicts = useMemo(() => detectConflicts(products), [products]);
 
   const productMeta = useMemo(() => {
@@ -463,14 +472,44 @@ export default function ShelfScreen() {
   const renderItem = ({ item }: { item: Product }) => {
     const meta = productMeta.get(item.id);
     return (
-      <ProductRow
-        product={item}
-        tags={meta?.tags ?? []}
-        expiration={meta?.expiration ?? null}
-        onRemove={confirmRemoveProduct}
-        colors={colors}
-        t={t}
-      />
+      <YStack marginBottom={8}>
+        <ProductRow
+          product={item}
+          tags={meta?.tags ?? []}
+          expiration={meta?.expiration ?? null}
+          onRemove={confirmRemoveProduct}
+          colors={colors}
+          t={t}
+        />
+        {editingArea === item.id ? (
+          <ProductAreaPicker
+            value={productAreaKey(item.area)}
+            showUnassigned
+            onChange={(area) =>
+              changeProductArea(
+                { id: item.id, area: area === "unassigned" ? undefined : area },
+                {
+                  onSuccess: () => setEditingArea(undefined),
+                  onError: () => {
+                    if (Platform.OS === "web") window.alert(t("error.message"));
+                    else Alert.alert(t("common.oops"), t("error.message"));
+                  },
+                },
+              )
+            }
+          />
+        ) : (
+          <Button
+            size="$2"
+            minHeight={44}
+            alignSelf="flex-start"
+            accessibilityLabel={`${t("area.label")}: ${item.name} · ${t(`area.${productAreaKey(item.area)}`)}`}
+            onPress={() => setEditingArea(item.id)}
+          >
+            {t(`area.${productAreaKey(item.area)}`)}
+          </Button>
+        )}
+      </YStack>
     );
   };
 
@@ -504,7 +543,7 @@ export default function ShelfScreen() {
       />
 
       <FlatList
-        data={products}
+        data={visibleProducts}
         renderItem={renderItem}
         keyExtractor={(item) => item.id}
         contentContainerStyle={{
@@ -514,6 +553,26 @@ export default function ShelfScreen() {
         }}
         ListHeaderComponent={
           <>
+            {products.length > 0 && (
+              <YStack gap={6} marginVertical={8}>
+                <ProductAreaPicker
+                  value={area}
+                  showUnassigned
+                  onChange={(value) => {
+                    setEditingArea(undefined);
+                    setArea(value === area ? undefined : value);
+                  }}
+                />
+                {area && (
+                  <Button
+                    alignSelf="flex-start"
+                    onPress={() => setArea(undefined)}
+                  >
+                    {t("journal.allProducts")}
+                  </Button>
+                )}
+              </YStack>
+            )}
             <ConflictBanner
               conflicts={conflicts}
               showAllConflicts={showAllConflicts}
@@ -533,37 +592,41 @@ export default function ShelfScreen() {
           </>
         }
         ListEmptyComponent={
-          <YStack alignItems="center" justifyContent="center" paddingTop={60}>
-            <Text
-              fontSize={18}
-              fontWeight="600"
-              marginBottom={8}
-              color={colors.text}
-            >
-              {t("shelf.emptyTitle")}
-            </Text>
-            <Text
-              fontSize={14}
-              textAlign="center"
-              marginBottom={24}
-              paddingHorizontal={40}
-              lineHeight={20}
-              color={colors.subtext}
-            >
-              {t("shelf.emptyBody")}
-            </Text>
-            <YStack
-              paddingHorizontal={24}
-              paddingVertical={14}
-              borderRadius={24}
-              backgroundColor={colors.tint}
-              onPress={() => router.push("/add-product")}
-            >
-              <Text color="#FFFFFF" fontWeight="600" fontSize={16}>
-                {t("shelf.addFirst")}
+          area ? (
+            <Text color={colors.subtext}>{t("shelf.emptyTitle")}</Text>
+          ) : (
+            <YStack alignItems="center" justifyContent="center" paddingTop={60}>
+              <Text
+                fontSize={18}
+                fontWeight="600"
+                marginBottom={8}
+                color={colors.text}
+              >
+                {t("shelf.emptyTitle")}
               </Text>
+              <Text
+                fontSize={14}
+                textAlign="center"
+                marginBottom={24}
+                paddingHorizontal={40}
+                lineHeight={20}
+                color={colors.subtext}
+              >
+                {t("shelf.emptyBody")}
+              </Text>
+              <YStack
+                paddingHorizontal={24}
+                paddingVertical={14}
+                borderRadius={24}
+                backgroundColor={colors.tint}
+                onPress={() => router.push("/add-product")}
+              >
+                <Text color="#FFFFFF" fontWeight="600" fontSize={16}>
+                  {t("shelf.addFirst")}
+                </Text>
+              </YStack>
             </YStack>
-          </YStack>
+          )
         }
       />
     </SafeAreaView>

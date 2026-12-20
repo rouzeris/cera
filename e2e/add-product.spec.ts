@@ -63,3 +63,38 @@ test.describe("Add Product Form", () => {
     expect(products[0].frequency.type).toBe("weekly");
   });
 });
+
+test("saves a category and can change it without recreating the product", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 393, height: 695 });
+  await page.goto("/");
+  await page.getByRole("tab", { name: "Shelf" }).click();
+  await page.getByText("Add First Product").click();
+  await page.getByPlaceholder(/Niacinamide/).fill("Sample shampoo");
+  await page.getByPlaceholder(/The Ordinary/).fill("Brand");
+  await page
+    .getByRole("button", { name: "Hair and scalp", exact: true })
+    .click();
+  await page.getByText("Save", { exact: true }).click();
+  const categorized = page.getByRole("button", {
+    name: "Category: Sample shampoo · Hair and scalp",
+    exact: true,
+  });
+  await expect(categorized).toBeVisible();
+  const initial = (await readLocalData(page)).products[0];
+  expect(initial.area).toBe("scalp");
+  await page.getByRole("button", { name: "Face", exact: true }).click();
+  await expect(categorized).toHaveCount(0);
+  await page.getByRole("button", { name: "All products", exact: true }).click();
+  await categorized.click();
+  await page.getByRole("button", { name: "Body", exact: true }).last().click();
+  await expect(
+    page.getByRole("button", {
+      name: "Category: Sample shampoo · Body",
+      exact: true,
+    }),
+  ).toBeVisible();
+  const updated = (await readLocalData(page)).products[0];
+  expect(updated).toMatchObject({ id: initial.id, area: "body" });
+});

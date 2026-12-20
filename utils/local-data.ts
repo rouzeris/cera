@@ -1,3 +1,8 @@
+import {
+  cosmeticNameKey,
+  productAreaKey,
+  type ProductArea,
+} from "@/utils/product-area";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   deleteAllProductImages,
@@ -19,6 +24,7 @@ export type Product = {
   periodAfterOpening?: number;
   expirationDate?: string;
   category?: string;
+  area?: ProductArea;
   image?: string;
   frequency?: Frequency;
 };
@@ -114,6 +120,7 @@ export type SkinJournalEntry = {
   observations: SkinObservation[];
   period: boolean;
   newProduct: string;
+  area?: ProductArea;
   note: string;
 };
 
@@ -150,13 +157,25 @@ function writeSkinJournal(
   return AsyncStorage.setItem(key, JSON.stringify(entries));
 }
 
+export function skinJournalEntryKey(
+  entry: Pick<SkinJournalEntry, "date" | "track" | "area" | "newProduct">,
+) {
+  return JSON.stringify([
+    entry.date,
+    entry.track ?? null,
+    ...(entry.track === "product"
+      ? [productAreaKey(entry.area), cosmeticNameKey(entry.newProduct)]
+      : []),
+  ]);
+}
+
 export function saveSkinJournalEntry(entry: SkinJournalEntry) {
   return serialized(async () => {
     const key = journalStorageKey(entry.track);
     const current = await loadSkinJournal(key);
     const updated = [
       ...current.filter(
-        ({ date, track }) => date !== entry.date || track !== entry.track,
+        (saved) => skinJournalEntryKey(saved) !== skinJournalEntryKey(entry),
       ),
       {
         ...entry,
@@ -169,11 +188,20 @@ export function saveSkinJournalEntry(entry: SkinJournalEntry) {
   });
 }
 
-export function deleteSkinJournalEntry(date: string, track?: SkinJournalTrack) {
+export function deleteSkinJournalEntry(
+  date: string,
+  track?: SkinJournalTrack,
+  product?: Pick<SkinJournalEntry, "newProduct" | "area">,
+) {
+  if (track === "product" && !product) {
+    return Promise.reject(new Error("Missing cosmetic entry identity"));
+  }
   return serialized(async () => {
     const key = journalStorageKey(track);
     const updated = (await loadSkinJournal(key)).filter(
-      (entry) => entry.date !== date || entry.track !== track,
+      (entry) =>
+        skinJournalEntryKey(entry) !==
+        skinJournalEntryKey({ date, track, newProduct: "", ...product }),
     );
     await writeSkinJournal(key, updated);
     return loadAllSkinJournal();
@@ -232,6 +260,20 @@ export function createProduct({
       deleteProductImage(image);
       throw error;
     }
+  });
+}
+
+export function setProductArea(productId: string, area?: ProductArea) {
+  return serialized(async () => {
+    const current = await load();
+    const updated = {
+      ...current,
+      products: current.products.map((product) =>
+        product.id === productId ? { ...product, area } : product,
+      ),
+    };
+    await save(updated);
+    return updated.products;
   });
 }
 

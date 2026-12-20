@@ -177,3 +177,70 @@ test("shows separate dated timelines and filters cosmetic entries by name", asyn
   await page.getByRole("button", { name: "All products" }).click();
   await expect(days).toHaveCount(3);
 });
+
+test("keeps product areas separate and hides only cosmetic timelines across reload", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 393, height: 695 });
+  await page.goto("/");
+  await page.getByRole("tab", { name: "Journal" }).click();
+  await page
+    .getByRole("button", { name: "After a new product", exact: true })
+    .click();
+  const product = page.getByRole("textbox", {
+    name: "Name of the new product",
+  });
+  const note = page.getByRole("textbox", { name: "Note (optional)" });
+  const save = page.getByRole("button", { name: "Save", exact: true });
+  const timeline = page.getByTestId("skin-timeline");
+  async function add(name: string, value: string) {
+    await product.fill(name);
+    await note.fill(value);
+    await save.click();
+    await expect(timeline).toContainText(value);
+  }
+  await add("Face serum", "Face note");
+  await page.getByRole("button", { name: "New entry", exact: true }).click();
+  await add("Face cream", "Second face note");
+  await expect(timeline.getByTestId("skin-timeline-day")).toHaveCount(2);
+  await page.getByRole("button", { name: "Body", exact: true }).click();
+  await add("Body balm", "Body note");
+  await expect(timeline).not.toContainText("Face note");
+  await page
+    .getByRole("button", { name: "Hair and scalp", exact: true })
+    .click();
+  await add("Shampoo", "Scalp note");
+  await expect(timeline).not.toContainText("Body note");
+
+  await page.getByRole("tab", { name: "Settings" }).click();
+  const toggle = page.getByRole("switch", { name: "Product timelines" });
+  await expect(toggle).toBeChecked();
+  await toggle.click();
+  await expect(toggle).not.toBeChecked();
+  await page.reload();
+  await expect(toggle).not.toBeChecked();
+  await page.getByRole("tab", { name: "Journal" }).click();
+  await page
+    .getByRole("button", { name: "After a new product", exact: true })
+    .click();
+  await page.getByRole("button", { name: "Body", exact: true }).click();
+  await expect(timeline).toHaveCount(0);
+  await expect(
+    page.getByText("Body note", { exact: true }).and(page.locator("span")),
+  ).toBeVisible();
+
+  await page
+    .getByRole("button", { name: "During my period", exact: true })
+    .click();
+  await note.fill("Period stayed separate");
+  await save.click();
+  await expect(timeline).toContainText("Period stayed separate");
+  await page.getByRole("tab", { name: "Settings" }).click();
+  await toggle.click();
+  await page.getByRole("tab", { name: "Journal" }).click();
+  await page
+    .getByRole("button", { name: "After a new product", exact: true })
+    .click();
+  await page.getByRole("button", { name: "Body", exact: true }).click();
+  await expect(timeline).toContainText("Body note");
+});
