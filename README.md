@@ -1,5 +1,19 @@
 # Welcome to your Rork app
 
+## Impeccable design checks
+
+The repository includes Impeccable 4.13.16 with the pinned 0.1.51 engine.
+Run `bun run design:check` to scan the Expo UI and `www/src`. The launcher
+downloads the platform engine on first use and verifies it against the bundled
+checksums. GitHub Actions runs the same source scan with annotations on pushes
+to `main` and pull requests; primary findings fail the job, while advisories
+remain informational. Source scans do not replace rendered accessibility checks.
+
+Shared detector settings live in `.impeccable/config.json`. Inter is allowed
+because it is specified in `DESIGN.md`; other font warnings remain enabled.
+Codex design hooks are in `.codex/hooks.json`; reload Codex and approve them
+through `/hooks` to enable automatic checks. Local consent is not committed.
+
 ## Project info
 
 This is a native cross-platform mobile app created with [Rork](https://rork.com)

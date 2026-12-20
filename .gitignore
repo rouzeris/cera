@@ -51,3 +51,9 @@ test-results/
 # astro
 .astro/
 www/public/shadows-loop.mp4
+
+# Impeccable local runtime and session state
+.agents/skills/impeccable/scripts/bin/
+.impeccable/config.local.json
+.impeccable/cache/
+.impeccable/wiring/
