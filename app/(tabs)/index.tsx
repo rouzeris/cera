@@ -186,7 +186,7 @@ export default function RoutineScreen() {
                     backgroundColor={completed ? colors.tint : "transparent"}
                   >
                     {completed && (
-                      <Check size={14} color="#FFF" strokeWidth={3} />
+                      <Check size={14} color={colors.onTint} strokeWidth={3} />
                     )}
                   </YStack>
                 </XStack>
@@ -258,7 +258,7 @@ export default function RoutineScreen() {
                   marginBottom={4}
                   fontWeight="500"
                   textTransform="uppercase"
-                  color={isSelected ? "#FFFFFF" : colors.subtext}
+                  color={isSelected ? colors.onTint : colors.subtext}
                 >
                   {formatDate(date, "weekdayShort")}
                 </Text>
@@ -275,7 +275,7 @@ export default function RoutineScreen() {
                   <Text
                     fontSize={16}
                     fontWeight="600"
-                    color={isSelected ? "#FFFFFF" : colors.text}
+                    color={isSelected ? colors.onTint : colors.text}
                   >
                     {format(date, "d")}
                   </Text>
@@ -320,7 +320,7 @@ export default function RoutineScreen() {
               backgroundColor={colors.tint}
               onPress={() => router.push("/(tabs)/shelf")}
             >
-              <Text color="#FFFFFF" fontWeight="600" fontSize={16}>
+              <Text color={colors.onTint} fontWeight="600" fontSize={16}>
                 {t("routine.goToShelf")}
               </Text>
             </YStack>

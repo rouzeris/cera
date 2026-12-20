@@ -261,7 +261,9 @@ export default function AddProductScreen() {
           <Text
             fontSize={14}
             fontWeight={isSelected || isToday ? "600" : "400"}
-            color={isSelected ? "#FFFFFF" : isToday ? colors.tint : colors.text}
+            color={
+              isSelected ? colors.onTint : isToday ? colors.tint : colors.text
+            }
           >
             {day.getDate()}
           </Text>
@@ -336,7 +338,9 @@ export default function AddProductScreen() {
               fontWeight="600"
               fontSize={14}
               color={
-                !name || !brand || isAddingProduct ? colors.subtext : "#FFF"
+                !name || !brand || isAddingProduct
+                  ? colors.subtext
+                  : colors.onTint
               }
             >
               {t("common.save")}
@@ -386,7 +390,7 @@ export default function AddProductScreen() {
                   backgroundColor={colors.tint}
                   borderColor={colors.background}
                 >
-                  <ImageIcon size={12} color="#FFF" />
+                  <ImageIcon size={12} color={colors.onTint} />
                 </YStack>
               )}
             </YStack>
@@ -623,12 +627,12 @@ export default function AddProductScreen() {
               >
                 <InfinityIcon
                   size={18}
-                  color={noEndDate ? "#FFF" : colors.subtext}
+                  color={noEndDate ? colors.onTint : colors.subtext}
                 />
                 <Text
                   fontSize={13}
                   fontWeight="600"
-                  color={noEndDate ? "#FFF" : colors.subtext}
+                  color={noEndDate ? colors.onTint : colors.subtext}
                 >
                   {t("add.indefinite")}
                 </Text>
@@ -757,7 +761,7 @@ export default function AddProductScreen() {
                       fontWeight="600"
                       color={
                         selectedWeekDays.includes(dayIndex)
-                          ? "#FFF"
+                          ? colors.onTint
                           : colors.subtext
                       }
                     >
@@ -796,13 +800,19 @@ export default function AddProductScreen() {
                   fontSize={15}
                   fontWeight="500"
                   color={
-                    selectedRoutine.includes("morning") ? "#FFF" : colors.text
+                    selectedRoutine.includes("morning")
+                      ? colors.onTint
+                      : colors.text
                   }
                 >
                   {t("time.morning")}
                 </Text>
                 {selectedRoutine.includes("morning") && (
-                  <Check size={16} color="#FFF" style={{ marginLeft: 8 }} />
+                  <Check
+                    size={16}
+                    color={colors.onTint}
+                    style={{ marginLeft: 8 }}
+                  />
                 )}
               </XStack>
 
@@ -825,13 +835,19 @@ export default function AddProductScreen() {
                   fontSize={15}
                   fontWeight="500"
                   color={
-                    selectedRoutine.includes("evening") ? "#FFF" : colors.text
+                    selectedRoutine.includes("evening")
+                      ? colors.onTint
+                      : colors.text
                   }
                 >
                   {t("time.evening")}
                 </Text>
                 {selectedRoutine.includes("evening") && (
-                  <Check size={16} color="#FFF" style={{ marginLeft: 8 }} />
+                  <Check
+                    size={16}
+                    color={colors.onTint}
+                    style={{ marginLeft: 8 }}
+                  />
                 )}
               </XStack>
             </XStack>
@@ -877,7 +893,7 @@ export default function AddProductScreen() {
                     backgroundColor={colors.tint}
                     onPress={() => setShowDatePicker(false)}
                   >
-                    <Text fontSize={14} fontWeight="600" color="#FFFFFF">
+                    <Text fontSize={14} fontWeight="600" color={colors.onTint}>
                       {t("common.done")}
                     </Text>
                   </YStack>
@@ -984,7 +1000,7 @@ export default function AddProductScreen() {
                     backgroundColor={colors.tint}
                     onPress={() => setShowEndDatePicker(false)}
                   >
-                    <Text fontSize={14} fontWeight="600" color="#FFFFFF">
+                    <Text fontSize={14} fontWeight="600" color={colors.onTint}>
                       {t("common.done")}
                     </Text>
                   </YStack>

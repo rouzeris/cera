@@ -42,10 +42,15 @@ test.describe("Settings & Preferences", () => {
     const tabBar = page.getByRole("tablist").locator("..");
     await page.getByText("Dark", { exact: true }).click();
     await expect(tabBar).toHaveCSS("background-color", "rgb(37, 5, 6)");
+    const activeTab = page
+      .getByRole("tab", { name: "Settings" })
+      .getByText("Settings");
+    await expect(activeTab).toHaveCSS("color", "rgb(246, 200, 178)");
     await page.reload();
     await expect(tabBar).toHaveCSS("background-color", "rgb(37, 5, 6)");
     await page.getByText("Light", { exact: true }).click();
     await expect(tabBar).toHaveCSS("background-color", "rgb(250, 250, 249)");
+    await expect(activeTab).toHaveCSS("color", "rgb(225, 29, 72)");
   });
 
   test("access legal and support options", async ({ page }) => {

@@ -3,6 +3,7 @@ export const Colors = {
     text: "#292524", // Stone 800
     background: "#FAFAF9", // Stone 50
     tint: "#E11D48", // Rose 600
+    onTint: "#FFFFFF",
     tabIconDefault: "#A8A29E", // Stone 400
     tabIconSelected: "#E11D48", // Rose 600
     card: "#FFFFFF",
@@ -14,9 +15,10 @@ export const Colors = {
   dark: {
     text: "#FAFAF9", // Stone 50
     background: "#250506",
-    tint: "#FB7185", // Rose 400 (lighter for dark mode)
+    tint: "#F6C8B2",
+    onTint: "#250506",
     tabIconDefault: "#78716C", // Stone 500
-    tabIconSelected: "#FB7185", // Rose 400
+    tabIconSelected: "#F6C8B2",
     card: "#292524", // Stone 800
     border: "#44403C", // Stone 700
     error: "#F87171",
