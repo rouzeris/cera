@@ -3,6 +3,7 @@
   "main": "expo-router/entry",
   "version": "1.0.0",
   "scripts": {
+    "design:check": ".agents/skills/impeccable/scripts/impeccable detect app components www/src",
     "start": "bunx expo start",
     "start-web": "bunx expo start --web",
     "start-web-dev": "DEBUG=expo* bunx expo start --web",
