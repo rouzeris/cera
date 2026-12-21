@@ -1,33 +1,49 @@
 <!doctype html>
 <html lang="pl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow">
-<title>Cera · Przymiarka zaokrągleń</title>
-<link rel="stylesheet" href="/radius-assets/dialkit.css">
-<link rel="stylesheet" href="/radius-assets/lab.css">
-<script defer src="/radius-assets/dialkit.js"></script>
-<script defer src="/radius-assets/lab.js"></script>
-</head>
-<body>
-<main>
-<header><p class="brand">cera<span>.</span></p><h1>Przymiarka zaokrągleń</h1><p>Przesuń suwaki i porównaj rogi na działającym Dzienniku. Zmiany wyglądu dotyczą tylko tego podglądu.</p></header>
-<div class="layout">
-<section class="tools" aria-label="Regulacja zaokrągleń">
-  <div class="presets" role="group" aria-label="Szybkie porównanie">
-    <button id="original" type="button" aria-pressed="false">Oryginał</button>
-    <button id="soft" type="button" aria-pressed="true">Miękkie</button>
-    <button id="round" type="button" aria-pressed="false">Mocniej</button>
-  </div>
-  <div id="dials"></div>
-  <output id="values"></output>
-  <button type="button" id="copy">Kopiuj wartości</button>
-  <span id="copy-status" role="status"></span>
-</section>
-<section class="stage" aria-label="Żywy podgląd">
-  <iframe id="app" src="/journal" title="Działająca wersja testowa Cery"></iframe>
-</section>
-</div>
-</main>
-</body></html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Cera · Przymiarka zaokrągleń</title>
+    <link rel="stylesheet" href="/radius-assets/dialkit.css" />
+    <link rel="stylesheet" href="/radius-assets/lab.css" />
+    <script defer src="/radius-assets/dialkit.js"></script>
+    <script defer src="/radius-assets/lab.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="brand">cera<span>.</span></p>
+        <h1>Przymiarka zaokrągleń</h1>
+        <p>
+          Przesuń suwaki i porównaj rogi na działającym Dzienniku. Zmiany
+          wyglądu dotyczą tylko tego podglądu.
+        </p>
+      </header>
+      <div class="layout">
+        <section class="tools" aria-label="Regulacja zaokrągleń">
+          <div class="presets" role="group" aria-label="Szybkie porównanie">
+            <button id="original" type="button" aria-pressed="false">
+              Oryginał
+            </button>
+            <button id="soft" type="button" aria-pressed="true">Miękkie</button>
+            <button id="round" type="button" aria-pressed="false">
+              Mocniej
+            </button>
+          </div>
+          <div id="dials"></div>
+          <output id="values"></output>
+          <button type="button" id="copy">Kopiuj wartości</button>
+          <span id="copy-status" role="status"></span>
+        </section>
+        <section class="stage" aria-label="Żywy podgląd">
+          <iframe
+            id="app"
+            src="/journal"
+            title="Działająca wersja testowa Cery"
+          ></iframe>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

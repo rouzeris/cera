@@ -7,3 +7,7 @@ bun.lock
 tamagui-web.css
 .agents/
 convex/_generated/
+
+# Vendored DialKit distribution (keep upstream bytes unchanged)
+/public/radius-assets/dialkit.css
+/public/radius-assets/dialkit.js
