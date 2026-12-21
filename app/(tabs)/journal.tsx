@@ -61,6 +61,7 @@ function Control({
   onPress,
   selected,
   primary = false,
+  ghost = false,
   disabled = false,
   wide = false,
   children,
@@ -69,6 +70,7 @@ function Control({
   onPress: () => void;
   selected?: boolean;
   primary?: boolean;
+  ghost?: boolean;
   disabled?: boolean;
   wide?: boolean;
   children?: ReactNode;
@@ -87,10 +89,15 @@ function Control({
         styles.control,
         wide && styles.wide,
         {
-          minHeight: primary ? 56 : 44,
+          minHeight: primary || ghost ? 56 : 44,
           borderRadius: selected === undefined ? 16 : 18,
           backgroundColor: filled ? colors.tint : colors.card,
           opacity: disabled ? 0.55 : pressed ? 0.8 : 1,
+        },
+        ghost && {
+          backgroundColor: pressed ? colors.card : "transparent",
+          borderWidth: 1,
+          borderColor: colors.tint,
         },
       ]}
     >
@@ -99,7 +106,7 @@ function Control({
         fontSize={14}
         lineHeight={19}
         fontWeight="600"
-        color={filled ? colors.onTint : colors.text}
+        color={ghost ? colors.tint : filled ? colors.onTint : colors.text}
       >
         {label}
       </Text>
@@ -444,7 +451,7 @@ export default function Journal() {
   });
   return (
     <SafeAreaView
-      style={{ flex: 1, backgroundColor: colors.background }}
+      style={{ flex: 1, backgroundColor: colors.journalBackground }}
       edges={["top"]}
     >
       <PageTitleBar
@@ -555,7 +562,7 @@ export default function Journal() {
                     borderColor: colors.tint,
                     backgroundColor:
                       item.track === "product"
-                        ? colors.background
+                        ? colors.journalBackground
                         : colors.tint,
                   }}
                 />
@@ -600,7 +607,7 @@ export default function Journal() {
       <View style={styles.actions}>
         {tracks.map((track) => (
           <Control
-            primary
+            ghost
             wide
             key={track}
             label={"+ " + t(labels[track])}
