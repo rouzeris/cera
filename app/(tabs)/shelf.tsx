@@ -8,6 +8,7 @@ import { useIntl } from "@/context/intl";
 import { PageTitleBar } from "@/components/PageTitleBar";
 import {
   Plus,
+  Pencil,
   Trash2,
   Clock,
   AlertCircle,
@@ -69,6 +70,7 @@ const ProductRow = React.memo(function ProductRow({
   product,
   tags,
   expiration,
+  onEdit,
   onRemove,
   colors,
   t,
@@ -76,6 +78,7 @@ const ProductRow = React.memo(function ProductRow({
   product: Product;
   tags: string[];
   expiration: ExpirationStatus | null;
+  onEdit: (product: Product) => void;
   onRemove: (product: Product) => void;
   colors: ShelfColors;
   t: TranslateFn;
@@ -94,7 +97,7 @@ const ProductRow = React.memo(function ProductRow({
       shadowRadius={8}
       elevation={2}
     >
-      <XStack alignItems="center" flex={1}>
+      <XStack alignItems="center" flex={1} minWidth={0}>
         <YStack
           width={56}
           height={56}
@@ -183,15 +186,30 @@ const ProductRow = React.memo(function ProductRow({
         </YStack>
       </XStack>
 
-      <YStack
-        padding={8}
-        hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-        role="button"
-        aria-label={`${t("common.delete")} ${product.name}`}
-        onPress={() => onRemove(product)}
-      >
-        <Trash2 size={20} color={colors.subtext} />
-      </YStack>
+      <XStack flexShrink={0}>
+        <YStack
+          width={44}
+          height={44}
+          justifyContent="center"
+          alignItems="center"
+          role="button"
+          aria-label={t("edit.action", { name: product.name })}
+          onPress={() => onEdit(product)}
+        >
+          <Pencil size={18} color={colors.subtext} />
+        </YStack>
+        <YStack
+          width={44}
+          height={44}
+          justifyContent="center"
+          alignItems="center"
+          role="button"
+          aria-label={`${t("common.delete")} ${product.name}`}
+          onPress={() => onRemove(product)}
+        >
+          <Trash2 size={20} color={colors.subtext} />
+        </YStack>
+      </XStack>
     </XStack>
   );
 });
@@ -199,13 +217,11 @@ const ProductRow = React.memo(function ProductRow({
 const ConflictCard = ({
   conflict,
   isExpanded,
-  showDetailedConflicts,
   colors,
   onToggle,
 }: {
   conflict: DetectedConflict;
   isExpanded: boolean;
-  showDetailedConflicts: boolean;
   colors: ShelfColors;
   onToggle: () => void;
 }) => {
@@ -220,11 +236,7 @@ const ConflictCard = ({
       borderWidth={1}
       borderColor={isHigh ? colors.error + "25" : "#F59E0B25"}
     >
-      <XStack
-        padding={14}
-        alignItems="center"
-        onPress={() => (showDetailedConflicts ? onToggle() : undefined)}
-      >
+      <XStack padding={14} alignItems="center" onPress={onToggle}>
         <YStack
           width={32}
           height={32}
@@ -247,18 +259,16 @@ const ConflictCard = ({
             {conflict.productB.brand} · {conflict.productB.name}
           </Text>
         </YStack>
-        {showDetailedConflicts && (
-          <YStack padding={4}>
-            {isExpanded ? (
-              <ChevronUp size={16} color={colors.subtext} />
-            ) : (
-              <ChevronDown size={16} color={colors.subtext} />
-            )}
-          </YStack>
-        )}
+        <YStack padding={4}>
+          {isExpanded ? (
+            <ChevronUp size={16} color={colors.subtext} />
+          ) : (
+            <ChevronDown size={16} color={colors.subtext} />
+          )}
+        </YStack>
       </XStack>
 
-      {showDetailedConflicts && isExpanded && (
+      {isExpanded && (
         <YStack paddingHorizontal={14} paddingBottom={14} paddingTop={0}>
           <YStack padding={12} borderRadius={12} backgroundColor={colors.card}>
             <Text fontSize={13} lineHeight={20} color={colors.text}>
@@ -291,6 +301,29 @@ const ConflictBanner = ({
   t: TranslateFn;
 }) => {
   if (conflicts.length === 0) return null;
+
+  if (!showDetailedConflicts) {
+    const seenPairs = new Set<string>();
+    const rows = conflicts.flatMap(({ productA, productB }) => {
+      const key = JSON.stringify([productA.id, productB.id].sort());
+      if (seenPairs.has(key)) return [];
+      seenPairs.add(key);
+      return [
+        <Text key={key} fontSize={13} lineHeight={18} color={colors.subtext}>
+          {t("ingredients.compactConflict", {
+            productA: productA.name,
+            productB: productB.name,
+          })}
+        </Text>,
+      ];
+    });
+
+    return (
+      <YStack paddingHorizontal={4} paddingVertical={8} gap={4}>
+        {rows}
+      </YStack>
+    );
+  }
 
   const visibleConflicts = showAllConflicts ? conflicts : conflicts.slice(0, 3);
   const highSeverityCount = conflicts.filter(
@@ -344,7 +377,6 @@ const ConflictBanner = ({
             key={`${conflict.productA.id}-${conflict.productB.id}-${index}`}
             conflict={conflict}
             isExpanded={expandedConflict === index}
-            showDetailedConflicts={showDetailedConflicts}
             colors={colors}
             onToggle={() =>
               setExpandedConflict(expandedConflict === index ? null : index)
@@ -420,7 +452,7 @@ const NoConflictsBadge = ({
 export default function ShelfScreen() {
   const { products, removeProduct } = useCosmetics();
   const router = useRouter();
-  const { colors, showDetailedConflicts } = useTheme();
+  const { colors, isLoaded, showDetailedConflicts } = useTheme();
   const { t } = useIntl();
   const [expandedConflict, setExpandedConflict] = useState<number | null>(null);
   const [showAllConflicts, setShowAllConflicts] = useState(false);
@@ -460,6 +492,12 @@ export default function ShelfScreen() {
     [removeProduct, t],
   );
 
+  const editProduct = useCallback(
+    ({ id }: Product) =>
+      router.push({ pathname: "/add-product", params: { editId: id } }),
+    [router],
+  );
+
   const renderItem = ({ item }: { item: Product }) => {
     const meta = productMeta.get(item.id);
     return (
@@ -467,6 +505,7 @@ export default function ShelfScreen() {
         product={item}
         tags={meta?.tags ?? []}
         expiration={meta?.expiration ?? null}
+        onEdit={editProduct}
         onRemove={confirmRemoveProduct}
         colors={colors}
         t={t}
@@ -513,24 +552,28 @@ export default function ShelfScreen() {
           paddingBottom: 20,
         }}
         ListHeaderComponent={
-          <>
-            <ConflictBanner
-              conflicts={conflicts}
-              showAllConflicts={showAllConflicts}
-              setShowAllConflicts={setShowAllConflicts}
-              expandedConflict={expandedConflict}
-              setExpandedConflict={setExpandedConflict}
-              showDetailedConflicts={showDetailedConflicts}
-              colors={colors}
-              t={t}
-            />
-            <NoConflictsBadge
-              productCount={products.length}
-              conflictCount={conflicts.length}
-              colors={colors}
-              t={t}
-            />
-          </>
+          isLoaded ? (
+            <>
+              <ConflictBanner
+                conflicts={conflicts}
+                showAllConflicts={showAllConflicts}
+                setShowAllConflicts={setShowAllConflicts}
+                expandedConflict={expandedConflict}
+                setExpandedConflict={setExpandedConflict}
+                showDetailedConflicts={showDetailedConflicts}
+                colors={colors}
+                t={t}
+              />
+              {showDetailedConflicts && (
+                <NoConflictsBadge
+                  productCount={products.length}
+                  conflictCount={conflicts.length}
+                  colors={colors}
+                  t={t}
+                />
+              )}
+            </>
+          ) : null
         }
         ListEmptyComponent={
           <YStack alignItems="center" justifyContent="center" paddingTop={60}>

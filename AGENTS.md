@@ -11,3 +11,11 @@ Convex agent skills for common tasks can be installed by running
 `npx convex ai-files install`.
 
 <!-- convex-ai-end -->
+
+## Impeccable usage
+
+Use Impeccable only when the user explicitly requests it or when addressing
+design issues reported by Impeccable detection in GitHub Actions CI.
+Do not invoke the skill, its context loader, design reviews, or local detector
+automatically during routine frontend work. Keep automatic Impeccable hooks
+disabled. CI detection remains enabled.

@@ -6,6 +6,7 @@ import {
   localDataQueryKeys,
   readProducts,
   removeProduct,
+  updateProduct,
 } from "@/utils/local-data";
 
 export type { Frequency, Product } from "@/utils/local-data";
@@ -37,11 +38,22 @@ export const [CosmeticsProvider, useCosmetics] = createContextHook(() => {
     },
   });
 
+  const updateMutation = useMutation({
+    networkMode: "always",
+    mutationFn: updateProduct,
+    onSuccess: ({ products, routineConfig }) => {
+      queryClient.setQueryData(localDataQueryKeys.cosmetics, products);
+      queryClient.setQueryData(localDataQueryKeys.routineConfig, routineConfig);
+    },
+  });
+
   return {
     products: query.data || [],
     isLoading: query.isLoading,
     isAddingProduct: addMutation.isPending,
     addProduct: addMutation.mutate,
+    isUpdatingProduct: updateMutation.isPending,
+    updateProduct: updateMutation.mutate,
     removeProduct: removeMutation.mutate,
   };
 });
