@@ -112,7 +112,9 @@ export const areaSymptoms = {
   body: ["dryness", "redness", "itch", "irritation"],
   scalp: ["itch", "redness", "flaking", "oilyRoots", "dryHair"],
 } as const;
-export type SkinObservation = (typeof areaSymptoms)[ProductArea][number];
+export type SkinObservation =
+  | (typeof areaSymptoms)[ProductArea][number]
+  | "unchanged";
 export type SkinJournalTrack = "period" | "product";
 export type SkinJournalEntry = {
   id: string;

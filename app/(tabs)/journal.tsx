@@ -10,10 +10,12 @@ import {
 } from "lucide-react-native";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
+  Animated,
   FlatList,
   Keyboard,
   KeyboardAvoidingView,
   Modal,
+  PanResponder,
   Platform,
   Pressable,
   ScrollView,
@@ -127,6 +129,31 @@ function Sheet({
   const { colors } = useTheme();
   const { t } = useIntl();
   const [viewport, setViewport] = useState<{ height: number; top: number }>();
+  const drag = useRef(new Animated.Value(0)).current;
+  const closeRef = useRef(close);
+  closeRef.current = close;
+  const swipe = useRef(
+    PanResponder.create({
+      onMoveShouldSetPanResponder: (_, { dx, dy }) =>
+        dy > 8 && dy > Math.abs(dx),
+      onPanResponderGrant: () => drag.stopAnimation(),
+      onPanResponderMove: (_, { dy }) => drag.setValue(Math.max(0, dy)),
+      onPanResponderRelease: (_, { dy, vy }) => {
+        if (dy >= 72 || (dy > 28 && vy > 0.7)) {
+          drag.setValue(0);
+          closeRef.current();
+        } else {
+          Animated.spring(drag, {
+            toValue: 0,
+            speed: 22,
+            bounciness: 0,
+            useNativeDriver: Platform.OS !== "web",
+          }).start();
+        }
+      },
+      onPanResponderTerminate: () => drag.setValue(0),
+    }),
+  ).current;
   useEffect(() => {
     if (Platform.OS !== "web" || !window.visualViewport) return;
     const screen = window.visualViewport;
@@ -141,7 +168,7 @@ function Sheet({
     };
   }, []);
   return (
-    <Modal animationType="slide" transparent onRequestClose={close}>
+    <Modal animationType="fade" transparent onRequestClose={close}>
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         enabled={Platform.OS !== "web"}
@@ -149,28 +176,54 @@ function Sheet({
       >
         <Pressable
           accessible={false}
-          style={StyleSheet.absoluteFill}
+          style={[StyleSheet.absoluteFill, styles.backdrop]}
           onPress={close}
         />
-        <SafeAreaView
-          edges={["bottom"]}
-          style={[styles.sheet, { backgroundColor: colors.background }]}
+        <Animated.View
+          accessibilityViewIsModal
+          style={[
+            styles.sheet,
+            {
+              backgroundColor: colors.background,
+              transform: [{ translateY: drag }],
+            },
+          ]}
         >
-          <XStack alignItems="center" gap={8}>
-            <Text flex={1} fontSize={20} fontWeight="700" color={colors.text}>
-              {title}
-            </Text>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t("common.cancel")}
-              style={styles.icon}
-              onPress={close}
+          <SafeAreaView edges={["bottom"]} style={styles.sheetContent}>
+            <View
+              {...swipe.panHandlers}
+              testID="journal-sheet-handle"
+              style={[
+                styles.sheetHeader,
+                Platform.OS === "web" && { touchAction: "none" as const },
+              ]}
             >
-              <X size={22} color={colors.text} />
-            </Pressable>
-          </XStack>
-          {children}
-        </SafeAreaView>
+              <View
+                accessible={false}
+                style={[styles.grabber, { backgroundColor: colors.subtext }]}
+              />
+              <XStack alignItems="center" gap={8}>
+                <Text
+                  flex={1}
+                  fontSize={20}
+                  fontWeight="700"
+                  color={colors.text}
+                >
+                  {title}
+                </Text>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={t("common.cancel")}
+                  style={styles.icon}
+                  onPress={close}
+                >
+                  <X size={22} color={colors.text} />
+                </Pressable>
+              </XStack>
+            </View>
+            {children}
+          </SafeAreaView>
+        </Animated.View>
       </KeyboardAvoidingView>
     </Modal>
   );
@@ -240,7 +293,9 @@ function Editor({
       ...entry,
       area,
       newProduct,
-      observations: entry.observations.filter((o) => allowed.includes(o)),
+      observations: entry.observations.filter(
+        (o) => o === "unchanged" || allowed.includes(o),
+      ),
     });
   }
   return (
@@ -330,23 +385,34 @@ function Editor({
         )}
         <Text color={colors.subtext}>{t("journal.prompt")}</Text>
         <View style={styles.wrap}>
-          {Array.from(new Set([...symptoms, ...entry.observations])).map(
-            (o) => (
-              <Control
-                key={o}
-                selected={entry.observations.includes(o)}
-                label={t(`journal.${o}`)}
-                onPress={() =>
-                  set({
-                    ...entry,
-                    observations: entry.observations.includes(o)
-                      ? entry.observations.filter((v) => v !== o)
-                      : [...entry.observations, o],
-                  })
-                }
-              />
-            ),
-          )}
+          {Array.from(
+            new Set<SkinObservation>([
+              "unchanged",
+              ...symptoms,
+              ...entry.observations,
+            ]),
+          ).map((o) => (
+            <Control
+              key={o}
+              selected={entry.observations.includes(o)}
+              label={t(`journal.${o}`)}
+              onPress={() =>
+                set({
+                  ...entry,
+                  observations: entry.observations.includes(o)
+                    ? entry.observations.filter((v) => v !== o)
+                    : o === "unchanged"
+                      ? ["unchanged"]
+                      : [
+                          ...entry.observations.filter(
+                            (v) => v !== "unchanged",
+                          ),
+                          o,
+                        ],
+                })
+              }
+            />
+          ))}
         </View>
         <Control label={t("journal.note")} onPress={() => setNote(!note)}>
           {note ? (
@@ -711,13 +777,23 @@ const styles = StyleSheet.create({
   },
   sheet: {
     maxHeight: "92%",
-    gap: 10,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
-    padding: 16,
   },
-  overlay: {
-    justifyContent: "flex-end",
-    backgroundColor: "rgba(24,12,8,0.42)",
+  sheetContent: {
+    flexShrink: 1,
+    gap: 10,
+    paddingHorizontal: 16,
+    paddingBottom: 16,
   },
+  sheetHeader: { paddingTop: 10 },
+  grabber: {
+    alignSelf: "center",
+    width: 36,
+    height: 4,
+    borderRadius: 2,
+    opacity: 0.55,
+  },
+  overlay: { justifyContent: "flex-end" },
+  backdrop: { backgroundColor: "rgba(24,12,8,0.15)" },
 });

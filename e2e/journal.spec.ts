@@ -112,3 +112,74 @@ test("legacy history, shelf selection and fixed actions with charts off", async 
     .fill("legacy 12");
   await expect(page.getByText("Legacy 12")).toBeVisible();
 });
+
+test("records an uneventful observation explicitly in either context", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 393, height: 852 });
+  await page.goto("/journal");
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  const save = button("Save");
+  await button("+ During my period").click();
+  await expect(save).toBeDisabled();
+  await button("Dryness").click();
+  await button("No change").click();
+  await expect(button("Dryness")).toHaveAttribute("aria-pressed", "false");
+  await button("Redness").click();
+  await expect(button("No change")).toHaveAttribute("aria-pressed", "false");
+  await button("No change").click();
+  await save.click();
+
+  await button("+ After a new product").click();
+  await button("No change").click();
+  await expect(save).toBeDisabled();
+  await page
+    .getByRole("textbox", { name: "Name of the new product" })
+    .fill("Test shampoo");
+  await button("Hair and scalp").click();
+  await expect(button("No change")).toHaveAttribute("aria-pressed", "true");
+  await save.click();
+  await expect(save).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByText("No change", { exact: true })).toHaveCount(2);
+});
+
+test("swipes a journal form down without recording it", async ({ page }) => {
+  await page.setViewportSize({ width: 393, height: 852 });
+  await page.goto("/journal");
+  await page
+    .getByRole("button", { name: "+ During my period", exact: true })
+    .click();
+  await expect(
+    page.getByRole("button", { name: "Save", exact: true }),
+  ).toBeVisible();
+  const header = page.getByTestId("journal-sheet-handle");
+  const bounds = await header.boundingBox();
+  if (!bounds) throw new Error("Missing sheet handle");
+  const x = bounds.x + bounds.width / 2;
+  const y = bounds.y + 14;
+  const input = await page.context().newCDPSession(page);
+  await input.send("Emulation.setTouchEmulationEnabled", { enabled: true });
+  await input.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: [{ x, y }],
+  });
+  for (let dy = 12; dy <= 144; dy += 12) {
+    await input.send("Input.dispatchTouchEvent", {
+      type: "touchMove",
+      touchPoints: [{ x, y: y + dy }],
+    });
+  }
+  await input.send("Input.dispatchTouchEvent", {
+    type: "touchEnd",
+    touchPoints: [],
+  });
+  await input.detach();
+  await expect(
+    page.getByRole("button", { name: "Save", exact: true }),
+  ).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Entry options/ })).toHaveCount(
+    0,
+  );
+});

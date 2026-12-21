@@ -41,6 +41,7 @@ const enTranslations = {
   "journal.earlierHint":
     "These entries were saved before the journal was split.",
   "journal.dryness": "Dryness",
+  "journal.unchanged": "No change",
   "journal.redness": "Redness",
   "journal.breakouts": "Breakouts",
   "journal.period": "Period",
@@ -215,6 +216,7 @@ const translations = {
     "journal.earlier": "Wcześniejsze wpisy",
     "journal.earlierHint": "Te wpisy zapisano przed rozdzieleniem dziennika.",
     "journal.dryness": "Suchość",
+    "journal.unchanged": "Bez zmian",
     "journal.redness": "Zaczerwienienie",
     "journal.breakouts": "Wypryski",
     "journal.period": "Okres",
@@ -385,6 +387,7 @@ const translations = {
     "journal.earlier": "Попередні записи",
     "journal.earlierHint": "Ці записи збережено до поділу щоденника.",
     "journal.dryness": "Сухість",
+    "journal.unchanged": "Без змін",
     "journal.redness": "Почервоніння",
     "journal.breakouts": "Висипання",
     "journal.period": "Менструація",

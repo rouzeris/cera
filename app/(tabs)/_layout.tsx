@@ -28,6 +28,8 @@ export default function TabLayout() {
         tabBarActiveTintColor: colors.tint,
         tabBarInactiveTintColor: colors.tabIconDefault,
         headerShown: false,
+        animation: "none",
+        sceneStyle: { backgroundColor: colors.background },
         tabBarStyle: {
           backgroundColor: colors.background,
           borderTopWidth: 0,
@@ -69,6 +71,7 @@ export default function TabLayout() {
         name="journal"
         options={{
           title: t("journal.tab"),
+          sceneStyle: { backgroundColor: colors.journalBackground },
           tabBarIcon: ({ color }) => <NotebookPen color={color} size={24} />,
         }}
       />
