@@ -324,7 +324,9 @@ export default function SettingsScreen() {
                     width={24}
                     height={24}
                     borderRadius={12}
-                    backgroundColor="#FFFFFF"
+                    backgroundColor={
+                      showDetailedConflicts ? colors.onTint : "#FFFFFF"
+                    }
                     alignSelf={
                       showDetailedConflicts ? "flex-end" : "flex-start"
                     }

@@ -1,27 +1,34 @@
+const espresso = "#34221E";
+const milkFoam = "#F3E8E2";
+const roastedCoffee = "#704238";
+const roseCopper = "#E0BCAA";
+
 export const Colors = {
   light: {
-    text: "#292524", // Stone 800
-    background: "#FAFAF9", // Stone 50
-    tint: "#E11D48", // Rose 600
-    tabIconDefault: "#A8A29E", // Stone 400
-    tabIconSelected: "#E11D48", // Rose 600
-    card: "#FFFFFF",
-    border: "#E7E5E4", // Stone 200
+    text: espresso,
+    background: milkFoam,
+    tint: roastedCoffee,
+    onTint: milkFoam,
+    tabIconDefault: "#71574F",
+    tabIconSelected: roastedCoffee,
+    card: "#EDDDD6",
+    border: "#C9ABA0",
     error: "#EF4444",
     success: "#10B981",
-    subtext: "#78716C", // Stone 500
+    subtext: "#654A43",
   },
   dark: {
-    text: "#FAFAF9", // Stone 50
-    background: "#1C1917", // Stone 900
-    tint: "#FB7185", // Rose 400 (lighter for dark mode)
-    tabIconDefault: "#78716C", // Stone 500
-    tabIconSelected: "#FB7185", // Rose 400
-    card: "#292524", // Stone 800
-    border: "#44403C", // Stone 700
+    text: milkFoam,
+    background: espresso,
+    tint: roseCopper,
+    onTint: espresso,
+    tabIconDefault: "#C19F93",
+    tabIconSelected: roseCopper,
+    card: "#4A302A",
+    border: "#785249",
     error: "#F87171",
     success: "#34D399",
-    subtext: "#A8A29E", // Stone 400
+    subtext: "#D7B7AB",
   },
 };
 

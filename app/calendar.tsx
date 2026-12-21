@@ -210,7 +210,7 @@ export default function CalendarScreen() {
                   <Text
                     fontSize={14}
                     fontWeight={isToday || isSelected ? "600" : "400"}
-                    color={isSelected ? "#FFF" : colors.text}
+                    color={isSelected ? colors.onTint : colors.text}
                   >
                     {format(day, "d")}
                   </Text>

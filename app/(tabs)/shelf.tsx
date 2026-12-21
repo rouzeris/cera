@@ -537,7 +537,7 @@ export default function ShelfScreen() {
             aria-label={t("add.title")}
             hitSlop={8}
           >
-            <Plus size={24} color="#FFF" />
+            <Plus size={24} color={colors.onTint} />
           </YStack>
         }
       />
@@ -602,7 +602,7 @@ export default function ShelfScreen() {
               backgroundColor={colors.tint}
               onPress={() => router.push("/add-product")}
             >
-              <Text color="#FFFFFF" fontWeight="600" fontSize={16}>
+              <Text color={colors.onTint} fontWeight="600" fontSize={16}>
                 {t("shelf.addFirst")}
               </Text>
             </YStack>

@@ -36,6 +36,23 @@ test.describe("Settings & Preferences", () => {
     expect(theme).toBe("light");
   });
 
+  test("renders the default coffee palette in both themes", async ({
+    page,
+  }) => {
+    const tabBar = page.getByRole("tablist").locator("..");
+    await page.getByText("Dark", { exact: true }).click();
+    await expect(tabBar).toHaveCSS("background-color", "rgb(52, 34, 30)");
+    const activeTab = page
+      .getByRole("tab", { name: "Settings" })
+      .getByText("Settings");
+    await expect(activeTab).toHaveCSS("color", "rgb(224, 188, 170)");
+    await page.reload();
+    await expect(tabBar).toHaveCSS("background-color", "rgb(52, 34, 30)");
+    await page.getByText("Light", { exact: true }).click();
+    await expect(tabBar).toHaveCSS("background-color", "rgb(243, 232, 226)");
+    await expect(activeTab).toHaveCSS("color", "rgb(112, 66, 56)");
+  });
+
   test("access legal and support options", async ({ page }) => {
     // 1. Verify support options
     await expect(page.getByText("Contact Support")).toBeVisible();
