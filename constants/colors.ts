@@ -1,33 +1,34 @@
-const burgundy = "#250506";
-const seaSand = "#FFF4E4";
-const wine = "#68191E";
+const espresso = "#34221E";
+const milkFoam = "#F3E8E2";
+const roastedCoffee = "#704238";
+const roseCopper = "#E0BCAA";
 
 export const Colors = {
   light: {
-    text: burgundy,
-    background: seaSand,
-    tint: wine,
-    onTint: seaSand,
-    tabIconDefault: "#795D57",
-    tabIconSelected: wine,
-    card: "#F9E8D8",
-    border: "#D5B6A9",
+    text: espresso,
+    background: milkFoam,
+    tint: roastedCoffee,
+    onTint: milkFoam,
+    tabIconDefault: "#71574F",
+    tabIconSelected: roastedCoffee,
+    card: "#EDDDD6",
+    border: "#C9ABA0",
     error: "#EF4444",
     success: "#10B981",
-    subtext: "#674944",
+    subtext: "#654A43",
   },
   dark: {
-    text: seaSand,
-    background: burgundy,
-    tint: seaSand,
-    onTint: burgundy,
-    tabIconDefault: "#BD9B92",
-    tabIconSelected: seaSand,
-    card: "#3A1617",
-    border: "#674344",
+    text: milkFoam,
+    background: espresso,
+    tint: roseCopper,
+    onTint: espresso,
+    tabIconDefault: "#C19F93",
+    tabIconSelected: roseCopper,
+    card: "#4A302A",
+    border: "#785249",
     error: "#F87171",
     success: "#34D399",
-    subtext: "#D7B5AA",
+    subtext: "#D7B7AB",
   },
 };
 
