@@ -1,301 +1,716 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { format, parseISO } from "date-fns";
-import { useEffect, useState } from "react";
-import { Alert, AppState, Platform, TextInput } from "react-native";
+import { format, parseISO, isMatch } from "date-fns";
+import {
+  ChevronDown,
+  ChevronUp,
+  Info,
+  MoreHorizontal,
+  Search,
+  X,
+} from "lucide-react-native";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  FlatList,
+  Keyboard,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  TextInput,
+  View,
+  StyleSheet,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Button, ScrollView, Text, XStack, YStack } from "tamagui";
+import { Text, XStack, YStack } from "tamagui";
 import { PageTitleBar } from "@/components/PageTitleBar";
+import { useCosmetics } from "@/context/cosmetics";
 import { useIntl } from "@/context/intl";
 import { useTheme } from "@/context/theme";
+import {
+  productAreas,
+  cosmeticNameKey,
+  type ProductArea,
+} from "@/utils/product-area";
 import {
   deleteSkinJournalEntry,
   localDataQueryKeys,
   readSkinJournal,
   saveSkinJournalEntry,
   skinObservations,
+  areaSymptoms,
+  type JournalDraft,
   type SkinJournalEntry,
+  type SkinJournalTrack,
   type SkinObservation,
 } from "@/utils/local-data";
 
-const dateKey = () => format(new Date(), "yyyy-MM-dd");
-const blank = (date: string): SkinJournalEntry => ({
-  date,
-  observations: [],
-  period: false,
-  newProduct: "",
-  note: "",
-});
+const labels = {
+  period: "journal.trackPeriod",
+  product: "journal.trackProduct",
+} as const;
+const filters = {
+  all: "journal.all",
+  period: "journal.period",
+  product: "journal.products",
+} as const;
+const tracks = ["period", "product"] as const;
 
-function JournalEditor({
-  initial,
-  busy,
-  onSave,
+function Control({
+  label,
+  onPress,
+  selected,
+  primary = false,
+  disabled = false,
+  wide = false,
+  children,
 }: {
-  initial: SkinJournalEntry;
-  busy: boolean;
-  onSave: (entry: SkinJournalEntry) => void;
+  label: string;
+  onPress: () => void;
+  selected?: boolean;
+  primary?: boolean;
+  disabled?: boolean;
+  wide?: boolean;
+  children?: ReactNode;
 }) {
-  const { t } = useIntl();
-  const { colors, colorScheme } = useTheme();
-  const [entry, setEntry] = useState(initial);
-  const hasContent =
-    entry.observations.length > 0 ||
-    entry.period ||
-    Boolean(entry.newProduct.trim() || entry.note.trim());
-  const toggleObservation = (observation: SkinObservation) =>
-    setEntry((last) => ({
-      ...last,
-      observations: last.observations.includes(observation)
-        ? last.observations.filter((value) => value !== observation)
-        : [...last.observations, observation],
-    }));
-  const fieldStyle = {
-    color: colors.text,
-    borderColor: colors.border,
-    borderWidth: 1,
-    borderRadius: 12,
-    padding: 12,
-    fontSize: 16,
-    minHeight: 46,
-  };
-
+  const { colors } = useTheme();
+  const filled = primary || selected;
   return (
-    <YStack
-      gap={12}
-      padding={16}
-      borderRadius={18}
-      backgroundColor={colors.card}
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ selected, disabled }}
+      aria-pressed={selected}
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.control,
+        wide && styles.wide,
+        {
+          minHeight: primary ? 56 : 44,
+          borderRadius: selected === undefined ? 16 : 18,
+          backgroundColor: filled ? colors.tint : colors.card,
+          opacity: disabled ? 0.55 : pressed ? 0.8 : 1,
+        },
+      ]}
     >
-      <Text fontSize={20} fontWeight="bold" color={colors.text}>
-        {t("common.today")}
+      <Text
+        textAlign="center"
+        fontSize={14}
+        lineHeight={19}
+        fontWeight="600"
+        color={filled ? colors.onTint : colors.text}
+      >
+        {label}
       </Text>
-      <Text color={colors.text}>{t("journal.prompt")}</Text>
-      <XStack gap={8} flexWrap="wrap">
-        {skinObservations.map((observation) => {
-          const selected = entry.observations.includes(observation);
-          return (
-            <Button
-              key={observation}
-              accessibilityState={{ selected }}
-              aria-pressed={selected}
-              onPress={() => toggleObservation(observation)}
-              borderColor={selected ? colors.tint : colors.border}
-              borderWidth={1}
-              backgroundColor={colors.card}
-              color={colors.text}
-            >
-              {selected ? "✓ " : ""}
-              {t(`journal.${observation}`)}
-            </Button>
-          );
-        })}
-      </XStack>
-      <Button
-        alignSelf="flex-start"
-        accessibilityState={{ selected: entry.period }}
-        aria-pressed={entry.period}
-        backgroundColor={colors.card}
-        borderWidth={1}
-        borderColor={entry.period ? colors.tint : colors.border}
-        color={colors.text}
-        onPress={() => setEntry((last) => ({ ...last, period: !last.period }))}
-      >
-        {entry.period ? "✓ " : ""}
-        {t("journal.period")}
-      </Button>
-      <Text color={colors.text}>{t("journal.product")}</Text>
-      <TextInput
-        accessibilityLabel={t("journal.product")}
-        style={fieldStyle}
-        maxLength={120}
-        value={entry.newProduct}
-        onChangeText={(newProduct) =>
-          setEntry((last) => ({ ...last, newProduct }))
-        }
-      />
-      <Text color={colors.text}>{t("journal.note")}</Text>
-      <TextInput
-        accessibilityLabel={t("journal.note")}
-        style={{ ...fieldStyle, minHeight: 70, textAlignVertical: "top" }}
-        multiline
-        maxLength={400}
-        value={entry.note}
-        onChangeText={(note) => setEntry((last) => ({ ...last, note }))}
-      />
-      <Button
-        disabled={!hasContent || busy}
-        backgroundColor={colors.tint}
-        color={colorScheme === "dark" ? "#1C1917" : "#FFFFFF"}
-        opacity={!hasContent || busy ? 0.55 : 1}
-        onPress={() => onSave(entry)}
-      >
-        {t("common.save")}
-      </Button>
-    </YStack>
+      {children}
+    </Pressable>
   );
 }
 
-export default function JournalScreen() {
-  const { t, formatDate } = useIntl();
+function Sheet({
+  children,
+  close,
+  title,
+}: {
+  children: ReactNode;
+  close: () => void;
+  title: string;
+}) {
   const { colors } = useTheme();
-  const queryClient = useQueryClient();
-  const [today, setToday] = useState(dateKey);
+  const { t } = useIntl();
+  const [viewport, setViewport] = useState<{ height: number; top: number }>();
   useEffect(() => {
-    const refresh = () => setToday(dateKey());
-    const subscription = AppState.addEventListener("change", refresh);
-    const interval = setInterval(refresh, 60_000);
+    if (Platform.OS !== "web" || !window.visualViewport) return;
+    const screen = window.visualViewport;
+    const update = () =>
+      setViewport({ height: screen.height, top: screen.offsetTop });
+    update();
+    screen.addEventListener("resize", update);
+    screen.addEventListener("scroll", update);
     return () => {
-      subscription.remove();
-      clearInterval(interval);
+      screen.removeEventListener("resize", update);
+      screen.removeEventListener("scroll", update);
     };
   }, []);
+  return (
+    <Modal animationType="slide" transparent onRequestClose={close}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        enabled={Platform.OS !== "web"}
+        style={[styles.overlay, viewport ?? { flex: 1 }]}
+      >
+        <Pressable
+          accessible={false}
+          style={StyleSheet.absoluteFill}
+          onPress={close}
+        />
+        <SafeAreaView
+          edges={["bottom"]}
+          style={[styles.sheet, { backgroundColor: colors.background }]}
+        >
+          <XStack alignItems="center" gap={8}>
+            <Text flex={1} fontSize={20} fontWeight="700" color={colors.text}>
+              {title}
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t("common.cancel")}
+              style={styles.icon}
+              onPress={close}
+            >
+              <X size={22} color={colors.text} />
+            </Pressable>
+          </XStack>
+          {children}
+        </SafeAreaView>
+      </KeyboardAvoidingView>
+    </Modal>
+  );
+}
+
+function Editor({
+  initial,
+  close,
+  save,
+  pending,
+  error,
+}: {
+  initial: JournalDraft;
+  close: () => void;
+  save: (entry: JournalDraft) => void;
+  pending: boolean;
+  error: boolean;
+}) {
+  const { colors, colorScheme } = useTheme();
+  const { t } = useIntl();
+  const { products } = useCosmetics();
+  const [entry, set] = useState(initial);
+  const [note, setNote] = useState(Boolean(entry.note));
+  const scroll = useRef<ScrollView>(null);
+  const noteInput = useRef<TextInput>(null);
+  const nameInput = useRef<TextInput>(null);
+  const nameY = useRef(0);
+  function revealInput() {
+    if (noteInput.current?.isFocused())
+      scroll.current?.scrollToEnd({ animated: false });
+    if (nameInput.current?.isFocused())
+      scroll.current?.scrollTo({
+        y: Math.max(0, nameY.current - 40),
+        animated: false,
+      });
+  }
+  const product = entry.track === "product";
+  const legacy = !entry.track;
+  const symptoms: readonly SkinObservation[] =
+    product && entry.area ? areaSymptoms[entry.area] : skinObservations;
+  const suggestions = products.filter(
+    (p) =>
+      cosmeticNameKey(p.name).includes(cosmeticNameKey(entry.newProduct)) &&
+      p.name !== entry.newProduct,
+  );
+  const validDate =
+    isMatch(entry.date, "yyyy-MM-dd") && entry.date.length === 10;
+  const valid =
+    validDate &&
+    (!product || Boolean(entry.newProduct.trim() && entry.area)) &&
+    (entry.observations.length > 0 || !!entry.note.trim());
+  const field = {
+    style: [
+      styles.field,
+      {
+        color: colors.text,
+        borderColor: colors.border,
+        backgroundColor: colors.card,
+      },
+    ],
+    keyboardAppearance: colorScheme,
+    placeholderTextColor: colors.subtext,
+  };
+  function changeArea(area: ProductArea, newProduct = entry.newProduct) {
+    const allowed: readonly SkinObservation[] = areaSymptoms[area];
+    set({
+      ...entry,
+      area,
+      newProduct,
+      observations: entry.observations.filter((o) => allowed.includes(o)),
+    });
+  }
+  return (
+    <Sheet
+      title={t(entry.track ? labels[entry.track] : "journal.earlier")}
+      close={close}
+    >
+      <ScrollView
+        ref={scroll}
+        onLayout={revealInput}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.form}
+      >
+        <Text color={colors.subtext}>{t("journal.date")}</Text>
+        <TextInput
+          {...field}
+          accessibilityLabel={t("journal.date")}
+          value={entry.date}
+          maxLength={10}
+          placeholder="YYYY-MM-DD"
+          onChangeText={(date) => set({ ...entry, date })}
+        />
+        {!validDate && <Text color={colors.text}>{t("journal.invalid")}</Text>}
+        {legacy && (
+          <Control
+            label={t("journal.period")}
+            selected={entry.period}
+            onPress={() => set({ ...entry, period: !entry.period })}
+          />
+        )}
+        {(product || legacy) && (
+          <>
+            <Text color={colors.subtext}>
+              {t(product ? "journal.productRequired" : "journal.product")}
+            </Text>
+            <TextInput
+              {...field}
+              accessibilityLabel={t(
+                product ? "journal.productRequired" : "journal.product",
+              )}
+              ref={nameInput}
+              onLayout={(e) => {
+                nameY.current = e.nativeEvent.layout.y;
+              }}
+              value={entry.newProduct}
+              placeholder={t("journal.productRequired")}
+              onChangeText={(newProduct) => set({ ...entry, newProduct })}
+            />
+            {product && (
+              <>
+                {suggestions.length > 0 && (
+                  <>
+                    <Text color={colors.subtext}>
+                      {t("journal.chooseShelfProduct")}
+                    </Text>
+                    <ScrollView
+                      horizontal
+                      keyboardShouldPersistTaps="handled"
+                      contentContainerStyle={{ gap: 8 }}
+                    >
+                      {suggestions.map((p) => (
+                        <Control
+                          key={p.id}
+                          label={[p.brand, p.name].filter(Boolean).join(" · ")}
+                          onPress={() =>
+                            changeArea(p.area ?? entry.area ?? "face", p.name)
+                          }
+                        />
+                      ))}
+                    </ScrollView>
+                  </>
+                )}
+                <Text color={colors.subtext}>{t("area.label")}</Text>
+                <View style={styles.wrap}>
+                  {productAreas.map((area) => (
+                    <Control
+                      key={area}
+                      selected={area === entry.area}
+                      label={t(`area.${area}`)}
+                      onPress={() => changeArea(area)}
+                    />
+                  ))}
+                </View>
+              </>
+            )}
+          </>
+        )}
+        <Text color={colors.subtext}>{t("journal.prompt")}</Text>
+        <View style={styles.wrap}>
+          {Array.from(new Set([...symptoms, ...entry.observations])).map(
+            (o) => (
+              <Control
+                key={o}
+                selected={entry.observations.includes(o)}
+                label={t(`journal.${o}`)}
+                onPress={() =>
+                  set({
+                    ...entry,
+                    observations: entry.observations.includes(o)
+                      ? entry.observations.filter((v) => v !== o)
+                      : [...entry.observations, o],
+                  })
+                }
+              />
+            ),
+          )}
+        </View>
+        <Control label={t("journal.note")} onPress={() => setNote(!note)}>
+          {note ? (
+            <ChevronUp color={colors.text} size={18} />
+          ) : (
+            <ChevronDown color={colors.text} size={18} />
+          )}
+        </Control>
+        {note && (
+          <TextInput
+            {...field}
+            multiline
+            style={[field.style, { minHeight: 88 }]}
+            accessibilityLabel={t("journal.note")}
+            value={entry.note}
+            onChangeText={(value) => set({ ...entry, note: value })}
+            ref={noteInput}
+            onFocus={revealInput}
+          />
+        )}
+      </ScrollView>
+      {error && <Text color={colors.text}>{t("journal.failed")}</Text>}
+      <Control
+        primary
+        label={t("common.save")}
+        disabled={!valid || pending}
+        onPress={() => save(entry)}
+      />
+    </Sheet>
+  );
+}
+
+type Panel =
+  | { kind: "editor"; entry: JournalDraft }
+  | { kind: "options" | "confirm"; entry: SkinJournalEntry }
+  | { kind: "privacy" };
+export default function Journal() {
+  const { t, formatDate } = useIntl();
+  const { colors, showProductTimelines } = useTheme();
+  const [panel, setPanel] = useState<Panel>();
+  const [filter, setFilter] = useState<keyof typeof filters>("all");
+  const [search, setSearch] = useState("");
   const key = localDataQueryKeys.skinJournal;
+  const client = useQueryClient();
   const journal = useQuery({
     queryKey: key,
     queryFn: readSkinJournal,
     networkMode: "always",
   });
-  const save = useMutation({
-    mutationFn: saveSkinJournalEntry,
+  const list = useRef<FlatList<SkinJournalEntry>>(null);
+  const change = useMutation({
     networkMode: "always",
-    onSuccess: (entries) => queryClient.setQueryData(key, entries),
-  });
-  const remove = useMutation({
-    mutationFn: deleteSkinJournalEntry,
-    networkMode: "always",
+    mutationFn: (action: JournalDraft | string) =>
+      typeof action === "string"
+        ? deleteSkinJournalEntry(action)
+        : saveSkinJournalEntry(action),
     onSuccess: (entries) => {
-      save.reset();
-      queryClient.setQueryData(key, entries);
+      client.setQueryData(key, entries);
+      setPanel(undefined);
+      list.current?.scrollToOffset({ offset: 0 });
     },
   });
-  const current = journal.data?.find((entry) => entry.date === today);
-  const labelDate = (date: string) => formatDate(parseISO(date), "productDate");
-  const confirmDelete = (date: string) => {
-    const title = t("journal.delete", { date: labelDate(date) });
-    if (Platform.OS === "web") {
-      if (window.confirm(title)) remove.mutate(date);
-      return;
-    }
-    Alert.alert(title, undefined, [
-      { text: t("common.cancel"), style: "cancel" },
-      {
-        text: t("common.delete"),
-        style: "destructive",
-        onPress: () => remove.mutate(date),
-      },
-    ]);
+  function open(next?: Panel) {
+    if (change.isPending) return;
+    Keyboard.dismiss();
+    change.reset();
+    setPanel(next);
+  }
+  const close = () => open();
+  const describe = (e: SkinJournalEntry) => {
+    const context = e.track
+      ? t(labels[e.track])
+      : [
+          e.period ? t(labels.period) : "",
+          e.newProduct ? t(labels.product) : "",
+        ]
+          .filter(Boolean)
+          .join(" · ") || t("journal.earlier");
+    const product = [e.newProduct, e.area ? t(`area.${e.area}`) : ""]
+      .filter(Boolean)
+      .join(" · ");
+    const symptoms = e.observations.map((o) => t(`journal.${o}`)).join(", ");
+    return { context, product, symptoms };
   };
+  const query = cosmeticNameKey(search);
+  const entries = (journal.data ?? []).filter((e) => {
+    if (
+      filter !== "all" &&
+      !(e.track
+        ? e.track === filter
+        : filter === "period"
+          ? e.period
+          : e.newProduct)
+    )
+      return false;
+    return (
+      !query ||
+      cosmeticNameKey(
+        [...Object.values(describe(e)), e.note, e.date].join(" "),
+      ).includes(query)
+    );
+  });
   return (
     <SafeAreaView
-      edges={["top"]}
       style={{ flex: 1, backgroundColor: colors.background }}
+      edges={["top"]}
     >
-      <PageTitleBar title={t("journal.title")} />
-      <ScrollView keyboardShouldPersistTaps="handled">
-        <YStack
-          maxWidth={640}
-          width="100%"
-          alignSelf="center"
-          padding={20}
-          gap={14}
-        >
-          <Text color={colors.text}>{t("journal.intro")}</Text>
-          <Text color={colors.subtext}>{t("journal.privacy")}</Text>
-          {journal.isError && (
-            <YStack gap={8}>
-              <Text role="alert" color={colors.error}>
-                {t("journal.loadFailed")}
-              </Text>
-              <Button onPress={() => void journal.refetch()}>
-                {t("error.tryAgain")}
-              </Button>
-            </YStack>
-          )}
-          {journal.isSuccess && (
-            <JournalEditor
-              key={JSON.stringify(current ?? today)}
-              initial={current ?? blank(today)}
-              busy={save.isPending || remove.isPending}
-              onSave={(entry) => {
-                remove.reset();
-                const date = dateKey();
-                if (date !== today) {
-                  setToday(date);
-                  return;
-                }
-                save.mutate(entry);
-              }}
-            />
-          )}
-          {save.isError && (
-            <Text role="alert" color={colors.error}>
-              {t("journal.failed")}
-            </Text>
-          )}
-          {remove.isError && (
-            <Text role="alert" color={colors.error}>
-              {t("journal.deleteFailed")}
-            </Text>
-          )}
-          {save.isSuccess && (
-            <Text
-              role="status"
-              accessibilityLiveRegion="polite"
-              color={colors.text}
-            >
-              {t("journal.saved")}
-            </Text>
-          )}
-          <Text
-            role="heading"
-            fontSize={20}
-            fontWeight="bold"
-            color={colors.text}
+      <PageTitleBar
+        title={t("journal.title")}
+        rightElement={
+          <Pressable
+            style={styles.icon}
+            accessibilityRole="button"
+            accessibilityLabel={t("journal.info")}
+            onPress={() => open({ kind: "privacy" })}
           >
-            {t("journal.history")}
-          </Text>
-          {journal.isSuccess && journal.data.length === 0 && (
-            <Text color={colors.subtext}>{t("journal.empty")}</Text>
-          )}
-          {journal.data?.map((entry) => (
-            <YStack
-              key={entry.date}
-              padding={16}
-              gap={8}
-              borderRadius={18}
-              backgroundColor={colors.card}
+            <Info size={22} color={colors.tint} />
+          </Pressable>
+        }
+      />
+      <YStack paddingHorizontal={16} gap={10} paddingBottom={12}>
+        <XStack
+          alignItems="center"
+          paddingHorizontal={12}
+          gap={8}
+          borderRadius={14}
+          backgroundColor={colors.card}
+          borderColor={colors.border}
+          borderWidth={1}
+        >
+          <Search color={colors.subtext} size={19} />
+          <TextInput
+            style={{ flex: 1, minHeight: 46, fontSize: 16, color: colors.text }}
+            value={search}
+            accessibilityLabel={t("journal.search")}
+            placeholder={t("journal.search")}
+            placeholderTextColor={colors.subtext}
+            onChangeText={setSearch}
+          />
+          {!!search && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t("common.cancel")}
+              style={styles.icon}
+              onPress={() => setSearch("")}
             >
-              <Text color={colors.text} fontWeight="bold">
-                {labelDate(entry.date)}
-              </Text>
-              {!!(entry.observations.length || entry.period) && (
-                <Text color={colors.text}>
-                  {[
-                    ...entry.observations.map((observation) =>
-                      t(`journal.${observation}`),
-                    ),
-                    ...(entry.period ? [t("journal.period")] : []),
-                  ].join(" · ")}
-                </Text>
-              )}
-              {!!entry.newProduct && (
-                <Text color={colors.text}>{entry.newProduct}</Text>
-              )}
-              {!!entry.note && <Text color={colors.subtext}>{entry.note}</Text>}
-              <Button
-                alignSelf="flex-start"
-                accessibilityLabel={t("journal.delete", {
-                  date: labelDate(entry.date),
-                })}
-                disabled={remove.isPending || save.isPending}
-                onPress={() => confirmDelete(entry.date)}
-              >
-                {t("common.delete")}
-              </Button>
-            </YStack>
+              <X size={18} color={colors.text} />
+            </Pressable>
+          )}
+        </XStack>
+        <XStack gap={8}>
+          {(["all", ...tracks] as const).map((f) => (
+            <Control
+              key={f}
+              wide
+              selected={filter === f}
+              label={t(filters[f])}
+              onPress={() => setFilter(f)}
+            />
           ))}
-        </YStack>
-      </ScrollView>
+        </XStack>
+      </YStack>
+      <FlatList
+        ref={list}
+        style={{ flex: 1 }}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 8 }}
+        keyboardShouldPersistTaps="handled"
+        data={entries}
+        keyExtractor={(e) => e.id}
+        ListEmptyComponent={
+          journal.isPending ? null : (
+            <Text textAlign="center" marginTop={32} color={colors.subtext}>
+              {t(
+                journal.isError
+                  ? "journal.loadFailed"
+                  : query || filter !== "all"
+                    ? "journal.noResults"
+                    : "journal.empty",
+              )}
+            </Text>
+          )
+        }
+        renderItem={({ item, index }) => {
+          const { context, product, symptoms } = describe(item);
+          const date = formatDate(parseISO(item.date), "productDate");
+          return (
+            <XStack gap={12}>
+              <YStack width={12} alignItems="center">
+                {(showProductTimelines || item.track !== "product") && (
+                  <View
+                    style={{
+                      position: "absolute",
+                      top: index === 0 ? 22 : 0,
+                      bottom: index === entries.length - 1 ? undefined : 0,
+                      height:
+                        index === entries.length - 1
+                          ? index
+                            ? 22
+                            : 0
+                          : undefined,
+                      width: 1,
+                      backgroundColor: colors.border,
+                    }}
+                  />
+                )}
+                <View
+                  style={{
+                    marginTop: 16,
+                    width: 12,
+                    height: 12,
+                    borderRadius: 6,
+                    borderWidth: 2,
+                    borderColor: colors.tint,
+                    backgroundColor:
+                      item.track === "product"
+                        ? colors.background
+                        : colors.tint,
+                  }}
+                />
+              </YStack>
+              <YStack flex={1} paddingBottom={18} gap={5}>
+                <XStack alignItems="center">
+                  <Text flex={1} fontSize={14} color={colors.subtext}>
+                    {date}
+                  </Text>
+                  <Pressable
+                    style={styles.icon}
+                    accessibilityRole="button"
+                    accessibilityLabel={t("journal.menu") + " · " + date}
+                    onPress={() => open({ kind: "options", entry: item })}
+                  >
+                    <MoreHorizontal color={colors.tint} size={22} />
+                  </Pressable>
+                </XStack>
+                <Text color={colors.text} fontSize={17} fontWeight="700">
+                  {context}
+                </Text>
+                {!!product && (
+                  <Text color={colors.tint} fontWeight="600" fontSize={16}>
+                    {product}
+                  </Text>
+                )}
+                {!!symptoms && (
+                  <Text color={colors.text} fontSize={15} lineHeight={21}>
+                    {symptoms}
+                  </Text>
+                )}
+                {!!item.note && (
+                  <Text color={colors.subtext} fontSize={15} lineHeight={21}>
+                    {item.note}
+                  </Text>
+                )}
+              </YStack>
+            </XStack>
+          );
+        }}
+      />
+      <View style={styles.actions}>
+        {tracks.map((track) => (
+          <Control
+            primary
+            wide
+            key={track}
+            label={"+ " + t(labels[track])}
+            onPress={() =>
+              open({
+                kind: "editor",
+                entry: {
+                  date: format(new Date(), "yyyy-MM-dd"),
+                  track,
+                  area: track === "product" ? "face" : undefined,
+                  period: track === "period",
+                  newProduct: "",
+                  observations: [],
+                  note: "",
+                },
+              })
+            }
+          />
+        ))}
+      </View>
+      {panel?.kind === "editor" && (
+        <Editor
+          initial={panel.entry}
+          close={close}
+          save={change.mutate}
+          pending={change.isPending}
+          error={change.isError}
+        />
+      )}
+      {panel?.kind === "privacy" && (
+        <Sheet title={t("journal.info")} close={close}>
+          <Text color={colors.text} lineHeight={22}>
+            {t("journal.privacy")}
+          </Text>
+        </Sheet>
+      )}
+      {panel?.kind === "options" && (
+        <Sheet title={t("journal.menu")} close={close}>
+          <Control
+            label={t("journal.edit")}
+            onPress={() => open({ kind: "editor", entry: panel.entry })}
+          />
+          <Control
+            label={t("common.delete")}
+            onPress={() => open({ kind: "confirm", entry: panel.entry })}
+          />
+        </Sheet>
+      )}
+      {panel?.kind === "confirm" && (
+        <Sheet
+          title={t("journal.delete", { date: panel.entry.date })}
+          close={close}
+        >
+          {change.isError && (
+            <Text color={colors.text}>{t("journal.deleteFailed")}</Text>
+          )}
+          <Control
+            primary
+            disabled={change.isPending}
+            label={t("common.delete")}
+            onPress={() => change.mutate(panel.entry.id)}
+          />
+          <Control label={t("common.cancel")} onPress={close} />
+        </Sheet>
+      )}
     </SafeAreaView>
   );
 }
+const styles = StyleSheet.create({
+  actions: {
+    flexDirection: "row",
+    gap: 8,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    alignItems: "stretch",
+  },
+  control: {
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    flexDirection: "row",
+    gap: 8,
+    alignItems: "center",
+    justifyContent: "center",
+    maxWidth: "100%",
+  },
+  wide: { flex: 1 },
+  wrap: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  field: {
+    borderWidth: 1,
+    borderRadius: 14,
+    minHeight: 46,
+    padding: 12,
+    fontSize: 16,
+  },
+  form: { gap: 10, paddingBottom: 10 },
+  icon: {
+    width: 44,
+    height: 44,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  sheet: {
+    maxHeight: "92%",
+    gap: 10,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    padding: 16,
+  },
+  overlay: {
+    justifyContent: "flex-end",
+    backgroundColor: "rgba(24,12,8,0.42)",
+  },
+});

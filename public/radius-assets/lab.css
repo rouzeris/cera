@@ -1,0 +1,21 @@
+:root{color-scheme:dark;background:#281a17;color:#f3e8e2;font-family:system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box}
+body{margin:0}
+main{width:min(980px,100%);margin:auto;padding:20px 16px 24px}
+header{margin-bottom:20px;max-width:660px}
+.brand{font-size:20px;font-weight:800;letter-spacing:-.06em;margin:0 0 8px}
+.brand span{color:#e0bcaa}
+h1{font-size:clamp(25px,5vw,36px);line-height:1.13;margin:0 0 8px;letter-spacing:-.04em}
+header p:last-child{font-size:14px;line-height:1.5;margin:0;color:#d7b7ab}
+.layout{display:grid;grid-template-columns: minmax(0,350px) minmax(0,430px);gap:22px;align-items:start}
+.tools{min-width:0}
+.presets{display:flex;gap:6px;margin-bottom:10px}
+.presets button,#copy{min-height:44px;padding:8px 13px;border:0;border-radius:12px;background:#4a302a;color:#f3e8e2;font-weight:650;font-size:13px;cursor:pointer}
+.presets button[aria-pressed=true]{background:#e0bcaa;color:#34221e}
+button:focus-visible{outline:2px solid #e0bcaa;outline-offset:2px}
+#dials{min-width:0}
+#values{display:block;color:#d7b7ab;font-size:13px;margin:10px 0}
+#copy-status{font-size:13px;margin-inline:8px;color:#e0bcaa}
+.stage{min-width:0;border-radius:24px;overflow:hidden;background:#34221e;box-shadow:0 0 0 1px #e0bcaa21}
+iframe{display:block;width:100%;height:min(740px,86dvh);min-height:490px;border:0}
+@media(max-width:700px){main{padding:12px 10px 22px}.layout{grid-template-columns:minmax(0,1fr);gap:14px}header{margin-bottom:12px}iframe{height:68dvh;min-height:410px}}

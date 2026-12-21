@@ -1,3 +1,4 @@
+import { type ProductArea } from "@/utils/product-area";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   deleteAllProductImages,
@@ -19,6 +20,7 @@ export type Product = {
   periodAfterOpening?: number;
   expirationDate?: string;
   category?: string;
+  area?: ProductArea;
   image?: string;
   frequency?: Frequency;
 };
@@ -41,6 +43,7 @@ export const localDataKeys = {
   legacyRoutineConfig: "routine_config",
   routineHistory: "routine_history",
   skinJournal: "skin_journal_v1",
+  skinJournalTracks: "skin_journal_tracks_v1",
 } as const;
 
 export const localDataQueryKeys = {
@@ -104,55 +107,101 @@ export const readRoutineConfig = () =>
 export const readRoutineHistory = () => serialized(loadRoutineHistory);
 
 export const skinObservations = ["dryness", "redness", "breakouts"] as const;
-export type SkinObservation = (typeof skinObservations)[number];
+export const areaSymptoms = {
+  face: [...skinObservations, "irritation", "stinging", "tightness"],
+  body: ["dryness", "redness", "itch", "irritation"],
+  scalp: ["itch", "redness", "flaking", "oilyRoots", "dryHair"],
+} as const;
+export type SkinObservation = (typeof areaSymptoms)[ProductArea][number];
+export type SkinJournalTrack = "period" | "product";
 export type SkinJournalEntry = {
+  id: string;
   date: string;
+  // Older entries combined both contexts and intentionally have no track.
+  track?: SkinJournalTrack;
   observations: SkinObservation[];
   period: boolean;
   newProduct: string;
+  area?: ProductArea;
   note: string;
 };
 
-async function loadSkinJournal(): Promise<SkinJournalEntry[]> {
-  const stored = await AsyncStorage.getItem(localDataKeys.skinJournal);
-  if (!stored) return [];
-  const entries: unknown = JSON.parse(stored);
-  if (!Array.isArray(entries)) throw new Error("Invalid skin journal");
-  return entries as SkinJournalEntry[];
-}
+type SkinJournalStorageKey =
+  | typeof localDataKeys.skinJournal
+  | typeof localDataKeys.skinJournalTracks;
+const journalStorageKey = (track?: SkinJournalTrack): SkinJournalStorageKey =>
+  track ? localDataKeys.skinJournalTracks : localDataKeys.skinJournal;
 
-export const readSkinJournal = () => serialized(loadSkinJournal);
-
-function writeSkinJournal(entries: SkinJournalEntry[]) {
-  return AsyncStorage.setItem(
+// Keep both on-device collections readable, including combined v1 entries.
+async function loadAllSkinJournal() {
+  const ids = new Set<string>();
+  const entries: SkinJournalEntry[] = [];
+  for (const key of [
     localDataKeys.skinJournal,
-    JSON.stringify(entries),
-  );
+    localDataKeys.skinJournalTracks,
+  ]) {
+    const raw = await AsyncStorage.getItem(key);
+    if (!raw) continue;
+    const rows = JSON.parse(raw);
+    if (!Array.isArray(rows)) throw new Error("Invalid skin journal");
+    let changed = false;
+    for (const row of rows) {
+      if (!row.id || ids.has(row.id)) {
+        row.id = freshId(ids);
+        changed = true;
+      }
+      ids.add(row.id);
+      entries.push(row);
+    }
+    if (changed) await AsyncStorage.setItem(key, JSON.stringify(rows));
+  }
+  return entries.sort((a, b) => b.date.localeCompare(a.date));
 }
 
-export function saveSkinJournalEntry(entry: SkinJournalEntry) {
+export const readSkinJournal = () => serialized(loadAllSkinJournal);
+
+async function persistJournal(
+  key: SkinJournalStorageKey,
+  entries: SkinJournalEntry[],
+) {
+  await AsyncStorage.setItem(
+    key,
+    JSON.stringify(entries.filter((e) => journalStorageKey(e.track) === key)),
+  );
+  return entries.sort((a, b) => b.date.localeCompare(a.date));
+}
+
+export type JournalDraft = Omit<SkinJournalEntry, "id"> & { id?: string };
+
+export function saveSkinJournalEntry(entry: JournalDraft) {
   return serialized(async () => {
-    const current = await loadSkinJournal();
-    const updated = [
-      ...current.filter(({ date }) => date !== entry.date),
-      {
-        ...entry,
-        newProduct: entry.newProduct.trim(),
-        note: entry.note.trim(),
-      },
-    ].sort((a, b) => b.date.localeCompare(a.date));
-    await writeSkinJournal(updated);
-    return updated;
+    const entries = await loadAllSkinJournal();
+    const saved = {
+      ...entry,
+      id: entry.id ?? freshId(new Set(entries.map((e) => e.id))),
+      note: entry.note.trim(),
+      newProduct: entry.newProduct.trim(),
+    };
+    if (entry.id) {
+      const index = entries.findIndex(
+        (e) => e.id === entry.id && e.track === entry.track,
+      );
+      if (index < 0) throw new Error("Journal entry no longer exists");
+      entries[index] = saved;
+    } else entries.unshift(saved);
+    return persistJournal(journalStorageKey(entry.track), entries);
   });
 }
 
-export function deleteSkinJournalEntry(date: string) {
+export function deleteSkinJournalEntry(id: string) {
   return serialized(async () => {
-    const updated = (await loadSkinJournal()).filter(
-      (entry) => entry.date !== date,
+    const entries = await loadAllSkinJournal();
+    const target = entries.find((e) => e.id === id);
+    if (!target) return entries;
+    return persistJournal(
+      journalStorageKey(target.track),
+      entries.filter((e) => e.id !== id),
     );
-    await writeSkinJournal(updated);
-    return updated;
   });
 }
 
@@ -167,6 +216,7 @@ export type UpdateProductInput = {
   product: Pick<
     Product,
     | "name"
+    | "area"
     | "brand"
     | "openedAt"
     | "periodAfterOpening"
@@ -183,7 +233,9 @@ export type UpdateProductInput = {
  * list we already loaded instead of pulling in a UUID dependency.
  */
 function uniqueProductId(existing: Product[]) {
-  const taken = new Set(existing.map((product) => product.id));
+  return freshId(new Set(existing.map((product) => product.id)));
+}
+function freshId(taken: Set<string>) {
   let id: string;
   do {
     id = Math.random().toString(36).slice(2, 11);
@@ -276,6 +328,20 @@ export function updateProduct({
       }
       throw error;
     }
+  });
+}
+
+export function setProductArea(productId: string, area?: ProductArea) {
+  return serialized(async () => {
+    const current = await load();
+    const updated = {
+      ...current,
+      products: current.products.map((product) =>
+        product.id === productId ? { ...product, area } : product,
+      ),
+    };
+    await save(updated);
+    return updated.products;
   });
 }
 

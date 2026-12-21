@@ -54,6 +54,9 @@ import * as ImagePicker from "expo-image-picker";
 import { Image } from "expo-image";
 import { useCatalogSuggestions } from "@/hooks/use-catalog-suggestions";
 
+import { ProductAreaPicker } from "@/components/ProductAreaPicker";
+import type { ProductArea } from "@/utils/product-area";
+
 const WEEKDAY_INDEXES = [0, 1, 2, 3, 4, 5, 6];
 
 const wrappedFieldText = {
@@ -168,6 +171,7 @@ function ProductForm({
   const savePending = useRef(false);
   const productNameInput = useRef<TextInput>(null);
 
+  const [area, setArea] = useState<ProductArea | undefined>(existing?.area);
   const [brand, setBrand] = useState(existing?.brand ?? "");
   const [name, setName] = useState(existing?.name ?? "");
   const [pao, setPao] = useState(
@@ -313,6 +317,7 @@ function ProductForm({
     }
 
     const product = {
+      area,
       brand: brand.trim(),
       name: name.trim(),
       openedAt: openedAt?.toISOString(),
@@ -651,6 +656,13 @@ function ProductForm({
               onChangeText={setBrand}
             />
           </YStack>
+
+          <ProductAreaPicker
+            value={area}
+            onChange={(value) =>
+              setArea(value === "unassigned" ? undefined : value)
+            }
+          />
 
           <XStack zIndex={0} marginTop={14} gap={10}>
             <YStack flex={1} minWidth={0}>

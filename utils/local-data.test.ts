@@ -210,44 +210,52 @@ test("never reuses a product id", async () => {
   expect(draw).toBe(3);
 });
 
-test("keeps local journal observations ordered and updates the same day", async () => {
-  const entry = {
-    date: "2026-12-15",
-    observations: ["redness"] as const,
+test("migrates both stores once and preserves combined entries and repeated observations", async () => {
+  const old = {
+    date: "2026-03-10",
     period: true,
-    newProduct: " Test serum ",
-    note: " Mild redness ",
+    newProduct: "Serum",
+    observations: ["dryness" as const],
+    note: "original",
   };
-  await Promise.all([
-    saveSkinJournalEntry({ ...entry, observations: [...entry.observations] }),
-    saveSkinJournalEntry({
-      ...entry,
-      date: "2026-12-16",
-      observations: ["dryness"],
-      period: false,
-    }),
-  ]);
-  await saveSkinJournalEntry({ ...entry, observations: ["breakouts"] });
-  expect(await readSkinJournal()).toEqual([
-    {
-      ...entry,
-      date: "2026-12-16",
-      observations: ["dryness"],
-      period: false,
-      newProduct: "Test serum",
-      note: "Mild redness",
-    },
-    {
-      ...entry,
-      observations: ["breakouts"],
-      newProduct: "Test serum",
-      note: "Mild redness",
-    },
-  ]);
-  await deleteSkinJournalEntry("2026-12-15");
-  expect((await readSkinJournal()).map(({ date }) => date)).toEqual([
-    "2026-12-16",
-  ]);
+  const period = { ...old, newProduct: "", track: "period" as const };
+  const product = {
+    ...old,
+    period: false,
+    track: "product" as const,
+    area: "face" as const,
+  };
+  storage.set(localDataKeys.skinJournal, JSON.stringify([old]));
+  storage.set(
+    localDataKeys.skinJournalTracks,
+    JSON.stringify([period, product]),
+  );
+  const migrated = await readSkinJournal();
+  expect(await readSkinJournal()).toEqual(migrated);
+  expect(migrated[0]).toMatchObject(old);
+  await Promise.all(
+    [period, product, { ...period, date: "2026-03-11" }].map(
+      saveSkinJournalEntry,
+    ),
+  );
+  const all = await readSkinJournal();
+  expect(new Set(all.map((e) => e.id)).size).toBe(6);
+  expect(all[0].date).toBe("2026-03-11");
+  await saveSkinJournalEntry({
+    ...migrated[2],
+    note: " edited ",
+    newProduct: "Cream",
+  });
+  await deleteSkinJournalEntry(migrated[1].id);
+  const remaining = await readSkinJournal();
+  expect(remaining).toHaveLength(5);
+  expect(remaining).toContainEqual({
+    ...migrated[2],
+    note: "edited",
+    newProduct: "Cream",
+  });
+  expect(remaining).toContainEqual(migrated[0]);
+  expect(remaining).not.toContainEqual(migrated[1]);
   await clearLocalData();
   expect(await readSkinJournal()).toEqual([]);
 });
