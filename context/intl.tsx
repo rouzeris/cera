@@ -55,6 +55,9 @@ const enTranslations = {
   "add.specificDays": "Specific Days",
   "add.startDate": "Start Date",
   "add.title": "Add Product",
+  "edit.title": "Edit Product",
+  "edit.action": "Edit {name}",
+  "edit.notFound": "This product is no longer on your shelf.",
   "calendar.noRoutineData": "No routine data for {date}",
   "calendar.noProductsUsed": "No products used on this day",
   "calendar.title": "Usage Calendar",
@@ -72,6 +75,8 @@ const enTranslations = {
   "error.restart": "If this keeps happening, try restarting the app",
   "ingredients.compatibleBody": "Your products are compatible with each other",
   "ingredients.compatibleTitle": "No Conflicts Found",
+  "ingredients.compactConflict":
+    "Possible conflict: “{productA}” and “{productB}”.",
   "ingredients.conflictsDetected": "{count} ingredient conflicts detected",
   "ingredients.highSeverity": "{count} high severity",
   "ingredients.reviewCombinations": "Review your product combinations",
@@ -99,9 +104,9 @@ const enTranslations = {
   "settings.deleteFailed": "Deletion Failed",
   "settings.deleteFailedBody":
     "Some local data could not be deleted. Please try again.",
-  "settings.detailedExplanations": "Detailed Explanations",
+  "settings.detailedExplanations": "Detailed Conflict Alerts",
   "settings.detailedExplanationsBody":
-    "Show why ingredients conflict. Warnings are always visible.",
+    "Turn off to see only a short warning with the product names.",
   "settings.developer": "Developer",
   "settings.exportData": "Export Data",
   "settings.exportFailed": "Export Failed",
@@ -187,6 +192,9 @@ const translations = {
     "add.specificDays": "Wybrane dni",
     "add.startDate": "Data rozpoczęcia",
     "add.title": "Dodaj produkt",
+    "edit.title": "Edytuj produkt",
+    "edit.action": "Edytuj: {name}",
+    "edit.notFound": "Tego kosmetyku nie ma już na półce.",
     "calendar.noRoutineData": "Brak danych rutyny dla {date}",
     "calendar.noProductsUsed": "Brak użytych produktów tego dnia",
     "calendar.title": "Kalendarz użycia",
@@ -204,6 +212,8 @@ const translations = {
     "error.restart": "Jeśli problem się powtarza, uruchom aplikację ponownie",
     "ingredients.compatibleBody": "Twoje produkty są ze sobą kompatybilne",
     "ingredients.compatibleTitle": "Nie znaleziono konfliktów",
+    "ingredients.compactConflict":
+      "Możliwy konflikt: „{productA}” i „{productB}”.",
     "ingredients.conflictsDetected": "Wykryto konflikty składników: {count}",
     "ingredients.highSeverity": "Wysoka waga: {count}",
     "ingredients.reviewCombinations": "Sprawdź połączenia produktów",
@@ -231,9 +241,9 @@ const translations = {
     "settings.deleteFailed": "Usuwanie nie powiodło się",
     "settings.deleteFailedBody":
       "Nie udało się usunąć części danych lokalnych. Spróbuj ponownie.",
-    "settings.detailedExplanations": "Szczegółowe wyjaśnienia",
+    "settings.detailedExplanations": "Szczegółowe alerty o konfliktach",
     "settings.detailedExplanationsBody":
-      "Pokazuj, dlaczego składniki się wykluczają. Ostrzeżenia są zawsze widoczne.",
+      "Po wyłączeniu zobaczysz tylko krótkie ostrzeżenie z nazwami kosmetyków.",
     "settings.developer": "Deweloper",
     "settings.exportData": "Eksport danych",
     "settings.exportFailed": "Eksport nieudany",
@@ -315,6 +325,9 @@ const translations = {
     "add.specificDays": "Окремі дні",
     "add.startDate": "Дата початку",
     "add.title": "Додати продукт",
+    "edit.title": "Редагувати засіб",
+    "edit.action": "Редагувати: {name}",
+    "edit.notFound": "Цього засобу більше немає на вашій полиці.",
     "calendar.noRoutineData": "Немає даних рутини за {date}",
     "calendar.noProductsUsed": "Цього дня продукти не використовувались",
     "calendar.title": "Календар використання",
@@ -332,6 +345,8 @@ const translations = {
     "error.restart": "Якщо проблема повторюється, перезапустіть застосунок",
     "ingredients.compatibleBody": "Ваші продукти сумісні між собою",
     "ingredients.compatibleTitle": "Конфліктів не знайдено",
+    "ingredients.compactConflict":
+      "Можливий конфлікт: «{productA}» і «{productB}».",
     "ingredients.conflictsDetected": "Виявлено конфлікти інгредієнтів: {count}",
     "ingredients.highSeverity": "Висока серйозність: {count}",
     "ingredients.reviewCombinations": "Перевірте поєднання продуктів",
@@ -359,9 +374,9 @@ const translations = {
     "settings.deleteFailed": "Не вдалося видалити дані",
     "settings.deleteFailedBody":
       "Не вдалося видалити частину локальних даних. Спробуйте ще раз.",
-    "settings.detailedExplanations": "Детальні пояснення",
+    "settings.detailedExplanations": "Детальні попередження про конфлікти",
     "settings.detailedExplanationsBody":
-      "Показувати, чому інгредієнти конфліктують. Попередження завжди видимі.",
+      "Якщо вимкнути, залишиться лише коротке попередження з назвами засобів.",
     "settings.developer": "Розробник",
     "settings.exportData": "Експорт даних",
     "settings.exportFailed": "Помилка експорту",

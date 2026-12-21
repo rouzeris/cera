@@ -39,6 +39,7 @@ const {
   readRoutineHistory,
   removeProduct,
   toggleRoutineCompletion,
+  updateProduct,
 } = await import("./local-data");
 
 beforeEach(() => {
@@ -113,6 +114,40 @@ test("serializes concurrent routine completion updates", async () => {
   expect(await readRoutineHistory()).toEqual({
     "2026-07-14": { morning: ["cleanser", "serum"], evening: [] },
   });
+});
+
+test("updates one product without recreating it or changing routine order", async () => {
+  const { products } = await createProduct({
+    product: { name: "Typo", brand: "Brand", category: "toner" },
+    imageUri: "file:///original.jpg",
+    times: ["morning", "evening"],
+  });
+  const [original] = products;
+  const { products: both } = await createProduct({
+    product: { name: "Other", brand: "Brand" },
+    times: ["morning"],
+  });
+  await updateProduct({
+    id: original.id,
+    product: { name: "Corrected", brand: "Brand" },
+    times: ["morning"],
+  });
+  expect(await readProducts()).toEqual([
+    { ...original, name: "Corrected" },
+    both[1],
+  ]);
+  expect(await readRoutineConfig()).toEqual({
+    morning: [original.id, both[1].id],
+    evening: [],
+  });
+  await removeProduct(original.id);
+  await expect(
+    updateProduct({
+      id: original.id,
+      product: { name: "Stale edit", brand: "Brand" },
+    }),
+  ).rejects.toThrow("Product no longer exists");
+  expect(await readProducts()).toEqual([both[1]]);
 });
 
 test("clears data after an in-flight create and deletes managed images", async () => {

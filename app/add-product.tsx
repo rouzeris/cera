@@ -3,7 +3,6 @@ import {
   AccessibilityInfo,
   KeyboardAvoidingView,
   Platform,
-  Alert,
   Modal,
   Pressable,
   StyleSheet,
@@ -24,9 +23,13 @@ import {
 } from "tamagui";
 import { useTheme } from "@/context/theme";
 import { useIntl } from "@/context/intl";
-import { useCosmetics, Frequency } from "@/context/cosmetics";
-import { TimeOfDay } from "@/context/routine";
-import { useRouter } from "expo-router";
+import {
+  useCosmetics,
+  type Frequency,
+  type Product,
+} from "@/context/cosmetics";
+import { useRoutine, type TimeOfDay } from "@/context/routine";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import {
   X,
   Check,
@@ -115,32 +118,98 @@ function WrappedProductField({
 }
 
 export default function AddProductScreen() {
+  const { editId } = useLocalSearchParams<{ editId?: string }>();
   const router = useRouter();
-  const { addProduct, isAddingProduct } = useCosmetics();
+  const cosmetics = useCosmetics();
+  const { routineConfig, isLoading: isRoutineLoading } = useRoutine();
+  const { t } = useIntl();
+  const { colors } = useTheme();
+  const close = () =>
+    router.canGoBack() ? router.back() : router.replace("/shelf");
+
+  if (!editId) return <ProductForm key="new" close={close} />;
+  if (cosmetics.isLoading || isRoutineLoading) return null;
+
+  const product = cosmetics.products.find((item) => item.id === editId);
+  if (!product) {
+    return (
+      <YStack flex={1} alignItems="center" justifyContent="center" gap={12}>
+        <Text color={colors.text}>{t("edit.notFound")}</Text>
+        <Button onPress={close}>{t("a11y.close")}</Button>
+      </YStack>
+    );
+  }
+  const initialTimes = (["morning", "evening"] as const).filter((time) =>
+    routineConfig[time].includes(product.id),
+  );
+  return (
+    <ProductForm
+      key={product.id}
+      existing={product}
+      initialTimes={initialTimes}
+      close={close}
+    />
+  );
+}
+
+function ProductForm({
+  existing,
+  initialTimes = [],
+  close,
+}: {
+  existing?: Product;
+  initialTimes?: TimeOfDay[];
+  close: () => void;
+}) {
+  const { addProduct, isAddingProduct, updateProduct, isUpdatingProduct } =
+    useCosmetics();
   const { colors } = useTheme();
   const { t, formatDate } = useIntl();
   const savePending = useRef(false);
   const productNameInput = useRef<TextInput>(null);
 
-  const [brand, setBrand] = useState("");
-  const [name, setName] = useState("");
-  const [pao, setPao] = useState("12");
-  const [openedAt, setOpenedAt] = useState(new Date());
+  const [brand, setBrand] = useState(existing?.brand ?? "");
+  const [name, setName] = useState(existing?.name ?? "");
+  const [pao, setPao] = useState(
+    existing ? String(existing.periodAfterOpening ?? "") : "12",
+  );
+  const [openedAt, setOpenedAt] = useState<Date | undefined>(() =>
+    existing
+      ? existing.openedAt
+        ? new Date(existing.openedAt)
+        : undefined
+      : new Date(),
+  );
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [calendarViewMonth, setCalendarViewMonth] = useState(new Date());
-  const [noEndDate, setNoEndDate] = useState(true);
-  const [endDate, setEndDate] = useState<Date | null>(null);
+  const [noEndDate, setNoEndDate] = useState(!existing?.endDate);
+  const [endDate, setEndDate] = useState<Date | null>(() =>
+    existing?.endDate ? new Date(existing.endDate) : null,
+  );
   const [showEndDatePicker, setShowEndDatePicker] = useState(false);
   const [endCalendarViewMonth, setEndCalendarViewMonth] = useState(new Date());
-  const [selectedRoutine, setSelectedRoutine] = useState<TimeOfDay[]>([]);
-  const [imageUri, setImageUri] = useState<string | null>(null);
+  const [selectedRoutine, setSelectedRoutine] = useState(initialTimes);
+  const [imageUri, setImageUri] = useState<string | null>(
+    existing?.image ?? null,
+  );
+  const [saveError, setSaveError] = useState(false);
   const [suggestionsRequested, setSuggestionsRequested] = useState(false);
 
   const [freqType, setFreqType] = useState<"daily" | "interval" | "weekly">(
-    "daily",
+    existing?.frequency?.type ?? "daily",
   );
-  const [intervalDays, setIntervalDays] = useState("2");
-  const [selectedWeekDays, setSelectedWeekDays] = useState<number[]>([]);
+  const [intervalDays, setIntervalDays] = useState(
+    existing?.frequency?.type === "interval"
+      ? String(existing.frequency.days)
+      : "2",
+  );
+  const [selectedWeekDays, setSelectedWeekDays] = useState<number[]>(
+    existing?.frequency?.type === "weekly" ? existing.frequency.daysOfWeek : [],
+  );
+  const canSave =
+    Boolean(name.trim() && brand.trim()) &&
+    !isAddingProduct &&
+    !isUpdatingProduct;
 
   const catalogSuggestions = useCatalogSuggestions(name);
   const showSuggestions =
@@ -225,8 +294,9 @@ export default function AddProductScreen() {
   };
 
   const handleSave = () => {
-    if (!name || !brand || isAddingProduct || savePending.current) return;
+    if (!canSave || savePending.current) return;
     savePending.current = true;
+    setSaveError(false);
 
     let frequency: Frequency = { type: "daily" };
 
@@ -243,23 +313,43 @@ export default function AddProductScreen() {
     }
 
     const product = {
-      brand,
-      name,
-      openedAt: openedAt.toISOString(),
-      periodAfterOpening: parseInt(pao) || 12,
-      frequency,
+      brand: brand.trim(),
+      name: name.trim(),
+      openedAt: openedAt?.toISOString(),
+      periodAfterOpening: parseInt(pao, 10) || (existing ? undefined : 12),
+      frequency:
+        existing && !existing.frequency && freqType === "daily"
+          ? undefined
+          : frequency,
       endDate: noEndDate ? undefined : endDate?.toISOString(),
     };
 
+    const callbacks = {
+      onSuccess: close,
+      onError: () => {
+        savePending.current = false;
+        setSaveError(true);
+      },
+    };
+    if (existing) {
+      const routineChanged =
+        selectedRoutine.length !== initialTimes.length ||
+        selectedRoutine.some((time) => !initialTimes.includes(time));
+      updateProduct(
+        {
+          id: existing.id,
+          product,
+          replacementImageUri:
+            imageUri !== existing.image ? (imageUri ?? undefined) : undefined,
+          times: routineChanged ? selectedRoutine : undefined,
+        },
+        callbacks,
+      );
+      return;
+    }
     addProduct(
       { product, imageUri: imageUri ?? undefined, times: selectedRoutine },
-      {
-        onSuccess: () => router.back(),
-        onError: () => {
-          savePending.current = false;
-          Alert.alert(t("common.oops"), t("error.message"));
-        },
-      },
+      callbacks,
     );
   };
 
@@ -268,7 +358,7 @@ export default function AddProductScreen() {
   const renderCalendarGrid = (
     days: Date[],
     startPadding: number,
-    selectedDate: Date,
+    selectedDate: Date | undefined,
     onSelectDate: (date: Date) => void,
     minDate?: Date,
   ) => {
@@ -300,7 +390,7 @@ export default function AddProductScreen() {
     }
 
     days.forEach((day) => {
-      const isSelected = isSameDay(day, selectedDate);
+      const isSelected = selectedDate ? isSameDay(day, selectedDate) : false;
       const isToday = isSameDay(day, new Date());
       const isDisabled = minDate ? isAfter(minDate, day) : false;
 
@@ -375,7 +465,7 @@ export default function AddProductScreen() {
           <YStack
             padding={8}
             marginLeft={-8}
-            onPress={() => router.back()}
+            onPress={close}
             role="button"
             aria-label={t("a11y.close")}
             hitSlop={8}
@@ -383,25 +473,21 @@ export default function AddProductScreen() {
             <X size={24} color={colors.text} />
           </YStack>
           <Text fontSize={18} fontWeight="600" color={colors.text}>
-            {t("add.title")}
+            {t(existing ? "edit.title" : "add.title")}
           </Text>
           <YStack
             paddingHorizontal={16}
             paddingVertical={8}
             borderRadius={20}
-            backgroundColor={
-              !name || !brand || isAddingProduct ? colors.border : colors.tint
-            }
-            opacity={!name || !brand || isAddingProduct ? 0.7 : 1}
+            backgroundColor={canSave ? colors.tint : colors.border}
+            opacity={canSave ? 1 : 0.7}
             onPress={handleSave}
-            disabled={!name || !brand || isAddingProduct}
+            disabled={!canSave}
           >
             <Text
               fontWeight="600"
               fontSize={14}
-              color={
-                !name || !brand || isAddingProduct ? colors.subtext : "#FFF"
-              }
+              color={canSave ? "#FFF" : colors.subtext}
             >
               {t("common.save")}
             </Text>
@@ -409,6 +495,11 @@ export default function AddProductScreen() {
         </XStack>
 
         <ScrollView contentContainerStyle={{ padding: 20 }}>
+          {saveError && (
+            <Text role="alert" marginBottom={12} color={colors.error}>
+              {t("error.message")}
+            </Text>
+          )}
           <YStack alignItems="center" marginBottom={8}>
             <YStack
               width={120}
@@ -559,8 +650,8 @@ export default function AddProductScreen() {
             />
           </YStack>
 
-          <XStack zIndex={0} marginTop={14}>
-            <YStack flex={1} marginRight={10}>
+          <XStack zIndex={0} marginTop={14} gap={10}>
+            <YStack flex={1} minWidth={0}>
               <Text
                 fontSize={14}
                 fontWeight="500"
@@ -571,22 +662,27 @@ export default function AddProductScreen() {
                 {t("add.startDate")}
               </Text>
               <XStack
+                testID="product-start-date"
                 borderRadius={16}
-                padding={16}
+                minHeight={54}
+                paddingHorizontal={16}
+                paddingVertical={10}
                 alignItems="center"
                 backgroundColor={colors.card}
                 onPress={() => {
-                  setCalendarViewMonth(openedAt);
+                  setCalendarViewMonth(openedAt ?? new Date());
                   setShowDatePicker(true);
                 }}
               >
                 <Text fontSize={15} fontWeight="500" color={colors.text}>
-                  {formatDate(openedAt, "productDate")}
+                  {openedAt
+                    ? formatDate(openedAt, "productDate")
+                    : t("add.selectDate")}
                 </Text>
               </XStack>
             </YStack>
 
-            <YStack flex={1}>
+            <YStack width={112} flexShrink={0}>
               <Text
                 fontSize={14}
                 fontWeight="500"
@@ -597,8 +693,9 @@ export default function AddProductScreen() {
                 {t("add.paoMonths")}
               </Text>
               <XStack
+                testID="product-pao"
                 borderRadius={16}
-                paddingHorizontal={16}
+                paddingHorizontal={12}
                 alignItems="center"
                 height={54}
                 backgroundColor={colors.card}
@@ -610,6 +707,8 @@ export default function AddProductScreen() {
                 />
                 <Input
                   flex={1}
+                  minWidth={0}
+                  paddingHorizontal={0}
                   fontSize={16}
                   height="100%"
                   backgroundColor="transparent"
