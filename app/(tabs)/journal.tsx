@@ -26,6 +26,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Text, XStack, YStack } from "tamagui";
 import { PageTitleBar } from "@/components/PageTitleBar";
+import { TabScreenFrame } from "@/components/TabScreenFrame";
 import { useCosmetics } from "@/context/cosmetics";
 import { useIntl } from "@/context/intl";
 import { useTheme } from "@/context/theme";
@@ -516,10 +517,7 @@ export default function Journal() {
     );
   });
   return (
-    <SafeAreaView
-      style={{ flex: 1, backgroundColor: colors.journalBackground }}
-      edges={["top"]}
-    >
+    <TabScreenFrame backgroundColor={colors.journalBackground}>
       <PageTitleBar
         title={t("journal.title")}
         rightElement={
@@ -739,7 +737,7 @@ export default function Journal() {
           <Control label={t("common.cancel")} onPress={close} />
         </Sheet>
       )}
-    </SafeAreaView>
+    </TabScreenFrame>
   );
 }
 const styles = StyleSheet.create({

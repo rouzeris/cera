@@ -22,13 +22,17 @@ export default function TabLayout() {
   const { colors } = useTheme();
   const { t } = useIntl();
 
+  // Keep iOS tab views attached and measured between switches.
   return (
     <Tabs
+      detachInactiveScreens={Platform.OS !== "ios"}
       screenOptions={{
         tabBarActiveTintColor: colors.tint,
         tabBarInactiveTintColor: colors.tabIconDefault,
         headerShown: false,
         animation: "none",
+        lazy: Platform.OS !== "ios",
+        freezeOnBlur: false,
         sceneStyle: { backgroundColor: colors.background },
         tabBarStyle: {
           backgroundColor: colors.background,

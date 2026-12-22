@@ -1,11 +1,10 @@
 import React, { useState } from "react";
 import { Platform, Alert, Share, Switch } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { YStack, XStack, Text, Separator, ScrollView } from "tamagui";
-import { Stack } from "expo-router";
 import { useTheme } from "@/context/theme";
 import { useIntl, type AppLocale } from "@/context/intl";
 import { PageTitleBar } from "@/components/PageTitleBar";
+import { TabScreenFrame } from "@/components/TabScreenFrame";
 import { useCosmetics } from "@/context/cosmetics";
 import { useRoutine } from "@/context/routine";
 import {
@@ -266,11 +265,7 @@ export default function SettingsScreen() {
   };
 
   return (
-    <SafeAreaView
-      style={{ flex: 1, backgroundColor: colors.background }}
-      edges={["top"]}
-    >
-      <Stack.Screen options={{ headerShown: false }} />
+    <TabScreenFrame backgroundColor={colors.background}>
       <PageTitleBar title={t("tabs.settings")} />
       <ScrollView flex={1} backgroundColor={colors.background}>
         <YStack padding={20} paddingBottom={40}>
@@ -621,6 +616,6 @@ export default function SettingsScreen() {
           </YStack>
         </YStack>
       </ScrollView>
-    </SafeAreaView>
+    </TabScreenFrame>
   );
 }

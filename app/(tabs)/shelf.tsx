@@ -3,12 +3,12 @@ import { productAreaKey, type ProductAreaFilter } from "@/utils/product-area";
 
 import React, { useState, useMemo, useCallback } from "react";
 import { Alert, FlatList, Platform } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { Button, YStack, XStack, Text } from "tamagui";
 import { useCosmetics, Product } from "@/context/cosmetics";
 import { useTheme } from "@/context/theme";
 import { useIntl } from "@/context/intl";
 import { PageTitleBar } from "@/components/PageTitleBar";
+import { TabScreenFrame } from "@/components/TabScreenFrame";
 import {
   Plus,
   Pencil,
@@ -552,10 +552,7 @@ export default function ShelfScreen() {
   };
 
   return (
-    <SafeAreaView
-      style={{ flex: 1, backgroundColor: colors.background }}
-      edges={["top"]}
-    >
+    <TabScreenFrame backgroundColor={colors.background}>
       <PageTitleBar
         title={t("shelf.title")}
         rightElement={
@@ -673,6 +670,6 @@ export default function ShelfScreen() {
           )
         }
       />
-    </SafeAreaView>
+    </TabScreenFrame>
   );
 }
