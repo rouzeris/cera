@@ -259,3 +259,24 @@ test("migrates both stores once and preserves combined entries and repeated obse
   await clearLocalData();
   expect(await readSkinJournal()).toEqual([]);
 });
+
+test("preserves symptom names from the earlier tester journal", async () => {
+  const entry = {
+    date: "2026-12-21",
+    track: "product",
+    observations: ["itching", "scalpFlaking", "dryHair"],
+    period: false,
+    newProduct: "Shampoo",
+    area: "scalp",
+    note: "old tester",
+  };
+  storage.set(localDataKeys.skinJournalTracks, JSON.stringify([entry]));
+  const [migrated] = await readSkinJournal();
+  expect(migrated).toMatchObject({
+    ...entry,
+    observations: ["itch", "flaking", "dryHair"],
+  });
+  expect(await readSkinJournal()).toEqual([migrated]);
+  await saveSkinJournalEntry({ ...migrated, note: "edited" });
+  expect(await readSkinJournal()).toEqual([{ ...migrated, note: "edited" }]);
+});

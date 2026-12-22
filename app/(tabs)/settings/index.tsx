@@ -398,6 +398,12 @@ export default function SettingsScreen() {
             </YStack>
             <Switch
               accessibilityLabel={t("settings.productTimelines")}
+              trackColor={{ false: colors.border, true: colors.tint }}
+              ios_backgroundColor={colors.border}
+              thumbColor={showProductTimelines ? colors.onTint : colors.text}
+              {...(Platform.OS === "web" && {
+                activeThumbColor: colors.onTint,
+              })}
               value={showProductTimelines}
               onValueChange={(value) =>
                 void setAppSettings({ showProductTimelines: value })

@@ -152,6 +152,23 @@ async function loadAllSkinJournal() {
         row.id = freshId(ids);
         changed = true;
       }
+      // Earlier tester builds used longer names for these two symptoms.
+      // Keep those observations readable and editable in the new journal.
+      if (
+        Array.isArray(row.observations) &&
+        row.observations.some(
+          (o: string) => o === "itching" || o === "scalpFlaking",
+        )
+      ) {
+        row.observations = [
+          ...new Set(
+            row.observations.map((o: string) =>
+              o === "itching" ? "itch" : o === "scalpFlaking" ? "flaking" : o,
+            ),
+          ),
+        ];
+        changed = true;
+      }
       ids.add(row.id);
       entries.push(row);
     }
