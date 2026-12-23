@@ -1,11 +1,10 @@
 import React, { useState } from "react";
-import { Platform, Alert, Share } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Platform, Alert, Share, Switch } from "react-native";
 import { YStack, XStack, Text, Separator, ScrollView } from "tamagui";
-import { Stack } from "expo-router";
 import { useTheme } from "@/context/theme";
 import { useIntl, type AppLocale } from "@/context/intl";
 import { PageTitleBar } from "@/components/PageTitleBar";
+import { TabScreenFrame } from "@/components/TabScreenFrame";
 import { useCosmetics } from "@/context/cosmetics";
 import { useRoutine } from "@/context/routine";
 import {
@@ -159,8 +158,14 @@ const LanguageRow = ({
 };
 
 export default function SettingsScreen() {
-  const { themeMode, setTheme, colors, showDetailedConflicts, setAppSettings } =
-    useTheme();
+  const {
+    themeMode,
+    setTheme,
+    colors,
+    showDetailedConflicts,
+    showProductTimelines,
+    setAppSettings,
+  } = useTheme();
   const { locale, locales, setLocale, t } = useIntl();
   const { products } = useCosmetics();
   const { routineConfig, routineHistory } = useRoutine();
@@ -260,11 +265,7 @@ export default function SettingsScreen() {
   };
 
   return (
-    <SafeAreaView
-      style={{ flex: 1, backgroundColor: colors.background }}
-      edges={["top"]}
-    >
-      <Stack.Screen options={{ headerShown: false }} />
+    <TabScreenFrame backgroundColor={colors.background}>
       <PageTitleBar title={t("tabs.settings")} />
       <ScrollView flex={1} backgroundColor={colors.background}>
         <YStack padding={20} paddingBottom={40}>
@@ -378,6 +379,37 @@ export default function SettingsScreen() {
               ))}
             </YStack>
           </YStack>
+
+          <XStack
+            marginBottom={32}
+            alignItems="center"
+            gap={12}
+            padding={16}
+            borderRadius={16}
+            backgroundColor={colors.card}
+          >
+            <YStack flex={1} gap={4}>
+              <Text color={colors.text} fontWeight="500">
+                {t("settings.productTimelines")}
+              </Text>
+              <Text fontSize={13} color={colors.subtext}>
+                {t("settings.productTimelinesBody")}
+              </Text>
+            </YStack>
+            <Switch
+              accessibilityLabel={t("settings.productTimelines")}
+              trackColor={{ false: colors.border, true: colors.tint }}
+              ios_backgroundColor={colors.border}
+              thumbColor={showProductTimelines ? colors.onTint : colors.text}
+              {...(Platform.OS === "web" && {
+                activeThumbColor: colors.onTint,
+              })}
+              value={showProductTimelines}
+              onValueChange={(value) =>
+                void setAppSettings({ showProductTimelines: value })
+              }
+            />
+          </XStack>
 
           {/* Appearance Section */}
           <YStack marginBottom={32}>
@@ -590,6 +622,6 @@ export default function SettingsScreen() {
           </YStack>
         </YStack>
       </ScrollView>
-    </SafeAreaView>
+    </TabScreenFrame>
   );
 }

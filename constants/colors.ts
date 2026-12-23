@@ -7,6 +7,7 @@ export const Colors = {
   light: {
     text: espresso,
     background: milkFoam,
+    journalBackground: milkFoam,
     tint: roastedCoffee,
     onTint: milkFoam,
     tabIconDefault: "#71574F",
@@ -20,6 +21,7 @@ export const Colors = {
   dark: {
     text: milkFoam,
     background: espresso,
+    journalBackground: "#211512",
     tint: roseCopper,
     onTint: espresso,
     tabIconDefault: "#C19F93",

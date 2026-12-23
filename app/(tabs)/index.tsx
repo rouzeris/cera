@@ -1,6 +1,5 @@
 import React, { useState, useMemo, useCallback } from "react";
 import { Dimensions, ScrollView as RNScrollView } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { YStack, XStack, Text, ScrollView } from "tamagui";
 import {
   format,
@@ -20,6 +19,7 @@ import { useCosmetics } from "@/context/cosmetics";
 import { useTheme } from "@/context/theme";
 import { useIntl } from "@/context/intl";
 import { PageTitleBar } from "@/components/PageTitleBar";
+import { TabScreenFrame } from "@/components/TabScreenFrame";
 
 const DAY_ITEM_WIDTH = 50;
 const DAY_ITEM_GAP = 5;
@@ -202,10 +202,7 @@ export default function RoutineScreen() {
     routineConfig.morning.length === 0 && routineConfig.evening.length === 0;
 
   return (
-    <SafeAreaView
-      style={{ flex: 1, backgroundColor: colors.background }}
-      edges={["top"]}
-    >
+    <TabScreenFrame backgroundColor={colors.background}>
       <PageTitleBar
         title={t("routine.title")}
         rightElement={
@@ -351,6 +348,6 @@ export default function RoutineScreen() {
           </>
         )}
       </ScrollView>
-    </SafeAreaView>
+    </TabScreenFrame>
   );
 }

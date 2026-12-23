@@ -22,12 +22,18 @@ export default function TabLayout() {
   const { colors } = useTheme();
   const { t } = useIntl();
 
+  // Keep iOS tab views attached and measured between switches.
   return (
     <Tabs
+      detachInactiveScreens={Platform.OS !== "ios"}
       screenOptions={{
         tabBarActiveTintColor: colors.tint,
         tabBarInactiveTintColor: colors.tabIconDefault,
         headerShown: false,
+        animation: "none",
+        lazy: Platform.OS !== "ios",
+        freezeOnBlur: false,
+        sceneStyle: { backgroundColor: colors.background },
         tabBarStyle: {
           backgroundColor: colors.background,
           borderTopWidth: 0,
@@ -69,6 +75,7 @@ export default function TabLayout() {
         name="journal"
         options={{
           title: t("journal.tab"),
+          sceneStyle: { backgroundColor: colors.journalBackground },
           tabBarIcon: ({ color }) => <NotebookPen color={color} size={24} />,
         }}
       />

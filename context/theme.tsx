@@ -7,6 +7,7 @@ import { Colors } from "@/constants/colors";
 type ThemeMode = "light" | "dark" | "auto";
 type AppSettings = {
   showDetailedConflicts: boolean;
+  showProductTimelines: boolean;
 };
 
 export const [ThemeProvider, useTheme] = createContextHook(() => {
@@ -15,6 +16,7 @@ export const [ThemeProvider, useTheme] = createContextHook(() => {
   const [isLoaded, setIsLoaded] = useState(false);
   const [appSettings, setAppSettingsState] = useState<AppSettings>({
     showDetailedConflicts: true,
+    showProductTimelines: true,
   });
 
   useEffect(() => {
@@ -79,6 +81,7 @@ export const [ThemeProvider, useTheme] = createContextHook(() => {
       colorScheme: activeColorScheme,
       isLoaded,
       showDetailedConflicts: appSettings.showDetailedConflicts,
+      showProductTimelines: appSettings.showProductTimelines,
       setAppSettings,
     }),
     [
@@ -88,6 +91,7 @@ export const [ThemeProvider, useTheme] = createContextHook(() => {
       activeColorScheme,
       isLoaded,
       appSettings.showDetailedConflicts,
+      appSettings.showProductTimelines,
       setAppSettings,
     ],
   );
