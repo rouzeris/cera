@@ -12,4 +12,4 @@ bunx expo run:ios
 
 The landing lives in [www/](www/README.md). Catalog setup: [docs/catalog-seeding.md](docs/catalog-seeding.md).
 
-Checks: install landing dependencies and Chromium (`bun install --cwd www`, `bunx playwright install chromium`), then `hk check --all`, `bun run test:unit`, `bun run test`.
+Checks: install landing dependencies and Chromium (`bun install --cwd www`, `bunx playwright install chromium`), then `hk check --all`, `bun run test:unit`, `EXPO_PUBLIC_CATALOG_FIXTURE=true bun run test`.
