@@ -27,6 +27,13 @@ test("decorative placeholders never replace product photos in either theme", asy
     await page.getByRole("tab", { name: "Shelf" }).click();
     await expect(page.getByTestId("product-placeholder")).toHaveCount(4);
     await expect(page.getByTestId("product-photo")).toHaveCount(1);
+    const frame = page.getByTestId("product-placeholder").first();
+    await expect(frame).toHaveCSS("border-top-width", "1px");
+    await expect(frame).toHaveCSS("border-radius", "12px");
+    await expect(page.getByTestId("product-photo")).toHaveCSS(
+      "border-top-width",
+      "0px",
+    );
     // Verify that the approved illustrations really load (not initials or
     // broken images), and that the photo has not been replaced by an asset.
     const sources = await page

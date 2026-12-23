@@ -113,9 +113,9 @@ export default function RoutineScreen() {
 
     return (
       <YStack marginBottom={36}>
-        <XStack alignItems="center" marginBottom={12}>
+        <XStack alignItems="center" minHeight={24} marginBottom={16}>
           <YStack marginRight={8}>{icon}</YStack>
-          <Text fontSize={20} fontWeight="600" color={colors.text}>
+          <Text fontSize={17} fontWeight="600" color={colors.text}>
             {title}
           </Text>
         </XStack>
@@ -130,7 +130,7 @@ export default function RoutineScreen() {
               <YStack key={id} marginBottom={isLast ? 0 : 12}>
                 <XStack
                   borderRadius={16}
-                  paddingHorizontal={4}
+                  paddingRight={4}
                   paddingVertical={8}
                   gap={16}
                   alignItems="center"
@@ -335,13 +335,13 @@ export default function RoutineScreen() {
           <>
             {renderRoutineSection(
               t("routine.morning"),
-              <Sun size={24} color={colors.tint} />,
+              <Sun size={20} color={colors.tint} />,
               routineConfig.morning,
               "morning",
             )}
             {renderRoutineSection(
               t("routine.evening"),
-              <Moon size={24} color={colors.tint} />,
+              <Moon size={20} color={colors.tint} />,
               routineConfig.evening,
               "evening",
             )}

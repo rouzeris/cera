@@ -114,8 +114,6 @@ const enTranslations = {
   "error.subtitle": "An unexpected error occurred",
   "error.tryAgain": "Try Again",
   "error.restart": "If this keeps happening, try restarting the app",
-  "ingredients.compatibleBody": "Your products are compatible with each other",
-  "ingredients.compatibleTitle": "No Conflicts Found",
   "ingredients.compactConflict":
     "Possible conflict: “{productA}” and “{productB}”.",
   "ingredients.conflictsDetected": "{count} ingredient conflicts detected",
@@ -290,8 +288,6 @@ const translations = {
     "error.subtitle": "Wystąpił nieoczekiwany błąd",
     "error.tryAgain": "Spróbuj ponownie",
     "error.restart": "Jeśli problem się powtarza, uruchom aplikację ponownie",
-    "ingredients.compatibleBody": "Twoje produkty są ze sobą kompatybilne",
-    "ingredients.compatibleTitle": "Nie znaleziono konfliktów",
     "ingredients.compactConflict":
       "Możliwy konflikt: „{productA}” i „{productB}”.",
     "ingredients.conflictsDetected": "Wykryto konflikty składników: {count}",
@@ -464,8 +460,6 @@ const translations = {
     "error.subtitle": "Сталася неочікувана помилка",
     "error.tryAgain": "Спробувати ще раз",
     "error.restart": "Якщо проблема повторюється, перезапустіть застосунок",
-    "ingredients.compatibleBody": "Ваші продукти сумісні між собою",
-    "ingredients.compatibleTitle": "Конфліктів не знайдено",
     "ingredients.compactConflict":
       "Можливий конфлікт: «{productA}» і «{productB}».",
     "ingredients.conflictsDetected": "Виявлено конфлікти інгредієнтів: {count}",

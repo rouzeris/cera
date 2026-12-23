@@ -2,14 +2,14 @@
    the visible keyboard focus indication. The color follows Cera's theme. */
 input:not([type="file"]):focus,
 textarea:focus {
-  outline: 2px solid var(--cera-focus-ring, #704238) !important;
+  outline: 2px solid var(--cera-focus-ring, #bc263a) !important;
   outline-offset: -2px;
   box-shadow: none !important;
 }
 
 input:not([type="file"]),
 textarea {
-  caret-color: var(--cera-focus-ring, #704238);
+  caret-color: var(--cera-focus-ring, #bc263a);
 }
 
 /* Draw the ring around the complete control, not around an inner text
@@ -19,7 +19,7 @@ textarea {
   [data-testid="journal-search-shell"],
   [data-testid="product-pao"]
 ):focus-within {
-  outline: 2px solid var(--cera-focus-ring, #704238);
+  outline: 2px solid var(--cera-focus-ring, #bc263a);
   outline-offset: -2px;
 }
 

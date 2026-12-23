@@ -2,7 +2,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { Tabs } from "expo-router";
 import { House, Notebook, SprayCan, Settings } from "lucide-react-native";
 import React from "react";
-import { Platform } from "react-native";
+import { Platform, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { GlassBackdrop } from "@/components/GlassBackdrop";
@@ -30,7 +30,7 @@ export default function TabLayout() {
           const state = navigation.getState();
           const active = state.routes[state.index].key === route.key;
           return {
-            tabBarActiveTintColor: colors.tint,
+            tabBarActiveTintColor: colors.tabIconSelected,
             tabBarLabelPosition: "below-icon",
             tabBarInactiveTintColor: colors.tabIconDefault,
             headerShown: false,
@@ -70,6 +70,7 @@ export default function TabLayout() {
               lineHeight: 16,
               minHeight: 16,
               paddingBottom: 2,
+              transform: [{ translateY: 2 }],
               fontWeight: "500",
             },
           };
@@ -89,7 +90,10 @@ export default function TabLayout() {
           options={{
             title: t("tabs.shelf"),
             tabBarIcon: ({ color }) => (
-              <SprayCan color={color} size={25} strokeWidth={1.7} />
+              // The can carries most of the icon's weight to the right of its spray.
+              <View style={{ transform: [{ translateX: -4 }] }}>
+                <SprayCan color={color} size={25} strokeWidth={1.7} />
+              </View>
             ),
           }}
         />

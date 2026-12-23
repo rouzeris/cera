@@ -46,7 +46,11 @@ test.describe("Settings & Preferences", () => {
     const activeTab = page
       .getByRole("tab", { name: "Settings" })
       .getByText("Settings");
-    await expect(activeTab).toHaveCSS("color", "rgb(223, 168, 141)");
+    const activeIcon = page
+      .getByRole("tab", { name: "Settings" })
+      .locator('svg[stroke="#FF716A" i], svg[stroke="#BC263A" i]');
+    await expect(activeTab).toHaveCSS("color", "rgb(255, 113, 106)");
+    await expect(activeIcon).toHaveCSS("stroke", "rgb(255, 113, 106)");
     await page.reload();
     await expect(tint).toHaveCSS("background-color", "rgba(48, 34, 30, 0.72)");
     await page.getByText("Light", { exact: true }).click();
@@ -54,7 +58,8 @@ test.describe("Settings & Preferences", () => {
       "background-color",
       "rgba(241, 229, 223, 0.72)",
     );
-    await expect(activeTab).toHaveCSS("color", "rgb(112, 66, 56)");
+    await expect(activeTab).toHaveCSS("color", "rgb(188, 38, 58)");
+    await expect(activeIcon).toHaveCSS("stroke", "rgb(188, 38, 58)");
   });
 
   test("access legal and support options", async ({ page }) => {

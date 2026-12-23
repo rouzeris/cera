@@ -19,7 +19,6 @@ import {
   AlertTriangle,
   ChevronDown,
   ChevronUp,
-  Zap,
 } from "lucide-react-native";
 import { useRouter } from "expo-router";
 import { addMonths, differenceInDays, parseISO } from "date-fns";
@@ -92,8 +91,7 @@ const ProductRow = React.memo(function ProductRow({
       justifyContent="space-between"
       borderRadius={16}
       paddingHorizontal={4}
-      paddingVertical={12}
-      marginBottom={10}
+      paddingTop={6}
     >
       <XStack alignItems="center" flex={1} minWidth={0}>
         <YStack marginRight={12}>
@@ -375,53 +373,6 @@ const ConflictBanner = ({
   );
 };
 
-const NoConflictsBadge = ({
-  productCount,
-  conflictCount,
-  colors,
-  t,
-}: {
-  productCount: number;
-  conflictCount: number;
-  colors: ShelfColors;
-  t: TranslateFn;
-}) => {
-  if (productCount < 2 || conflictCount > 0) return null;
-
-  return (
-    <YStack paddingHorizontal={20} paddingTop={4} paddingBottom={8}>
-      <XStack
-        borderRadius={16}
-        padding={14}
-        alignItems="center"
-        backgroundColor={colors.success + "10"}
-        borderWidth={1}
-        borderColor={colors.success + "20"}
-      >
-        <YStack
-          width={32}
-          height={32}
-          borderRadius={10}
-          justifyContent="center"
-          alignItems="center"
-          marginRight={12}
-          backgroundColor={colors.success + "20"}
-        >
-          <Zap size={16} color={colors.success} />
-        </YStack>
-        <YStack flex={1}>
-          <Text fontSize={14} fontWeight="600" color={colors.success}>
-            {t("ingredients.compatibleTitle")}
-          </Text>
-          <Text fontSize={12} color={colors.subtext}>
-            {t("ingredients.compatibleBody")}
-          </Text>
-        </YStack>
-      </XStack>
-    </YStack>
-  );
-};
-
 export default function ShelfScreen() {
   const { products, removeProduct, changeProductArea } = useCosmetics();
   const router = useRouter();
@@ -479,7 +430,7 @@ export default function ShelfScreen() {
   const renderItem = ({ item }: { item: Product }) => {
     const meta = productMeta.get(item.id);
     return (
-      <YStack marginBottom={8}>
+      <YStack marginBottom={4}>
         <ProductRow
           product={item}
           tags={meta?.tags ?? []}
@@ -511,8 +462,8 @@ export default function ShelfScreen() {
             size="$2"
             minHeight={44}
             alignSelf="flex-start"
-            marginLeft={68}
-            marginTop={-10}
+            marginLeft={72}
+            paddingHorizontal={0}
             borderRadius={16}
             backgroundColor="transparent"
             color={colors.subtext}
@@ -589,26 +540,16 @@ export default function ShelfScreen() {
               </YStack>
             )}
             {isLoaded && (
-              <>
-                <ConflictBanner
-                  conflicts={conflicts}
-                  showAllConflicts={showAllConflicts}
-                  setShowAllConflicts={setShowAllConflicts}
-                  expandedConflict={expandedConflict}
-                  setExpandedConflict={setExpandedConflict}
-                  showDetailedConflicts={showDetailedConflicts}
-                  colors={colors}
-                  t={t}
-                />
-                {showDetailedConflicts && (
-                  <NoConflictsBadge
-                    productCount={products.length}
-                    conflictCount={conflicts.length}
-                    colors={colors}
-                    t={t}
-                  />
-                )}
-              </>
+              <ConflictBanner
+                conflicts={conflicts}
+                showAllConflicts={showAllConflicts}
+                setShowAllConflicts={setShowAllConflicts}
+                expandedConflict={expandedConflict}
+                setExpandedConflict={setExpandedConflict}
+                showDetailedConflicts={showDetailedConflicts}
+                colors={colors}
+                t={t}
+              />
             )}
           </>
         }

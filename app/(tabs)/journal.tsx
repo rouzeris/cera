@@ -118,7 +118,8 @@ function Control({
         ghost && {
           zIndex: 0,
           width: "100%",
-          paddingHorizontal: 24,
+          paddingLeft: 20,
+          paddingRight: 24,
           minHeight: 52,
           backgroundColor: "transparent",
           borderWidth: 1,
@@ -129,6 +130,7 @@ function Control({
       {ghost && <GlassBackdrop radius={28} />}
       {leadingIcon}
       <Text
+        style={ghost ? styles.actionLabel : undefined}
         flex={ghost ? 1 : undefined}
         textAlign={ghost ? "left" : "center"}
         fontSize={ghost ? 16 : 14}
@@ -724,11 +726,17 @@ export default function Journal() {
             label={"+ " + t(labels[track])}
             displayLabel={t(labels[track])}
             leadingIcon={
-              track === "period" ? (
-                <Droplet size={23} strokeWidth={1.6} color={colors.tint} />
-              ) : (
-                <SprayCan size={23} strokeWidth={1.6} color={colors.tint} />
-              )
+              <View
+                style={
+                  track === "period" ? styles.dropIcon : styles.productIcon
+                }
+              >
+                {track === "period" ? (
+                  <Droplet size={23} strokeWidth={1.6} color={colors.tint} />
+                ) : (
+                  <SprayCan size={23} strokeWidth={1.6} color={colors.tint} />
+                )}
+              </View>
             }
             onPress={() =>
               open({
@@ -789,6 +797,10 @@ export default function Journal() {
   );
 }
 const styles = StyleSheet.create({
+  // The strokes sit below center. The spray can also carries weight on its right.
+  dropIcon: { transform: [{ translateY: -2 }] },
+  productIcon: { transform: [{ translateX: -4 }, { translateY: -2 }] },
+  actionLabel: { transform: [{ translateY: -1 }] },
   actions: {
     flexDirection: "column",
     gap: 12,
