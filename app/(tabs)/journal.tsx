@@ -34,7 +34,17 @@ import { useCosmetics } from "@/context/cosmetics";
 import { useIntl } from "@/context/intl";
 import { useTheme } from "@/context/theme";
 import {
+  isProductHistoryEntry,
+  matchesJournalHistory,
+  matchesProductCategory,
+  recordedProductOptions,
+  showsJournalTimeline,
+  type JournalCategoryFilter,
+  type JournalHistoryFilter,
+} from "@/utils/journal-history";
+import {
   productAreas,
+  productAreaKey,
   cosmeticNameKey,
   type ProductArea,
 } from "@/utils/product-area";
@@ -135,6 +145,64 @@ function Control({
         {displayLabel ?? label}
       </Text>
       {children}
+    </Pressable>
+  );
+}
+
+function HistoryFilterButton({
+  label,
+  value,
+  onPress,
+  testID,
+}: {
+  label: string;
+  value: string;
+  onPress: () => void;
+  testID: string;
+}) {
+  const { colors } = useTheme();
+  return (
+    <Pressable
+      testID={testID}
+      accessibilityRole="button"
+      accessibilityLabel={`${label}: ${value}`}
+      onPress={onPress}
+      style={({ pressed }) => ({
+        flex: 1,
+        minWidth: 0,
+        minHeight: 52,
+        paddingHorizontal: 12,
+        paddingVertical: 6,
+        borderRadius: 16,
+        borderWidth: 1,
+        borderColor: colors.border + "88",
+        backgroundColor: colors.card,
+        opacity: pressed ? 0.8 : 1,
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 6,
+      })}
+    >
+      <YStack flex={1} minWidth={0}>
+        <Text
+          fontSize={12}
+          lineHeight={16}
+          color={colors.subtext}
+          textAlign="left"
+        >
+          {label}
+        </Text>
+        <Text
+          fontSize={14}
+          lineHeight={19}
+          color={colors.text}
+          numberOfLines={2}
+          textAlign="left"
+        >
+          {value}
+        </Text>
+      </YStack>
+      <ChevronDown size={16} color={colors.tint} />
     </Pressable>
   );
 }
@@ -476,7 +544,12 @@ export default function Journal() {
   const { t, formatDate } = useIntl();
   const { colors, showProductTimelines } = useTheme();
   const [panel, setPanel] = useState<Panel>();
-  const [filter, setFilter] = useState<keyof typeof filters>("all");
+  const [filter, setFilter] = useState<JournalHistoryFilter>("all");
+  const [category, setCategory] = useState<JournalCategoryFilter>("all");
+  const [historyPicker, setHistoryPicker] = useState<
+    "category" | "product" | null
+  >(null);
+  const [productKey, setProductKey] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const key = localDataQueryKeys.skinJournal;
   const client = useQueryClient();
@@ -514,30 +587,70 @@ export default function Journal() {
         ]
           .filter(Boolean)
           .join(" · ") || t("journal.earlier");
-    const product = [e.newProduct, e.area ? t(`area.${e.area}`) : ""]
+    const product = [
+      e.newProduct,
+      isProductHistoryEntry(e) ? t(`area.${productAreaKey(e.area)}`) : "",
+    ]
       .filter(Boolean)
       .join(" · ");
     const symptoms = e.observations.map((o) => t(`journal.${o}`)).join(", ");
     return { context, product, symptoms };
   };
   const query = cosmeticNameKey(search);
-  const entries = (journal.data ?? []).filter((e) => {
-    if (
-      filter !== "all" &&
-      !(e.track
-        ? e.track === filter
-        : filter === "period"
-          ? e.period
-          : e.newProduct)
-    )
-      return false;
-    return (
-      !query ||
-      cosmeticNameKey(
-        [...Object.values(describe(e)), e.note, e.date].join(" "),
-      ).includes(query)
-    );
-  });
+  const history = journal.data ?? [];
+  const productOptions = recordedProductOptions(history, category);
+  const selectedProduct = productOptions.find(
+    (option) => option.key === productKey,
+  );
+  const activeProductKey = selectedProduct?.key ?? null;
+  const categoryOptions: JournalCategoryFilter[] = ["all", ...productAreas];
+  if (
+    category === "unassigned" ||
+    history.some((entry) => matchesProductCategory(entry, "unassigned"))
+  ) {
+    categoryOptions.push("unassigned");
+  }
+  const categoryLabel = (value: JournalCategoryFilter) =>
+    value === "all" ? t("journal.allCategories") : t(`area.${value}`);
+  useEffect(() => {
+    // Deleting or renaming the last observation must not leave a stale filter.
+    if (journal.data && productKey !== null && activeProductKey === null) {
+      setProductKey(null);
+    }
+  }, [journal.data, productKey, activeProductKey]);
+
+  function scrollToLatest() {
+    list.current?.scrollToOffset({ offset: 0, animated: false });
+  }
+  function showHistoryPicker(next: "category" | "product") {
+    Keyboard.dismiss();
+    setHistoryPicker(next);
+  }
+  const closeHistoryPicker = () => setHistoryPicker(null);
+  function selectCategory(next: JournalCategoryFilter) {
+    if (next !== category) {
+      setCategory(next);
+      setProductKey(null);
+      scrollToLatest();
+    }
+    closeHistoryPicker();
+  }
+  function selectProduct(next: string | null) {
+    setProductKey(next);
+    scrollToLatest();
+    closeHistoryPicker();
+  }
+  const entries = history.filter(
+    (entry) =>
+      matchesJournalHistory(entry, filter, category, activeProductKey) &&
+      (!query ||
+        cosmeticNameKey(
+          [...Object.values(describe(entry)), entry.note, entry.date].join(" "),
+        ).includes(query)),
+  );
+  const timelineVisible = entries.map((entry) =>
+    showsJournalTimeline(entry, filter, showProductTimelines),
+  );
   return (
     <TabScreenFrame backgroundColor={colors.journalBackground}>
       <PageTitleBar
@@ -593,10 +706,29 @@ export default function Journal() {
               outlinePill
               selected={filter === f}
               label={t(filters[f])}
-              onPress={() => setFilter(f)}
+              onPress={() => {
+                setFilter(f);
+                scrollToLatest();
+              }}
             />
           ))}
         </XStack>
+        {filter === "product" && (
+          <XStack gap={8}>
+            <HistoryFilterButton
+              testID="journal-category-filter"
+              label={t("area.label")}
+              value={categoryLabel(category)}
+              onPress={() => showHistoryPicker("category")}
+            />
+            <HistoryFilterButton
+              testID="journal-product-filter"
+              label={t("journal.historyProduct")}
+              value={selectedProduct?.label ?? t("journal.allProducts")}
+              onPress={() => showHistoryPicker("product")}
+            />
+          </XStack>
+        )}
       </YStack>
       <FlatList
         ref={list}
@@ -631,28 +763,32 @@ export default function Journal() {
               ? "shortDayMonth"
               : "productDate",
           );
+          const showMarker = timelineVisible[index];
+          const previousMarker = index > 0 && timelineVisible[index - 1];
+          const nextMarker =
+            index < entries.length - 1 && timelineVisible[index + 1];
           return (
             <XStack gap={12}>
               <YStack width={12} alignItems="center">
-                {(showProductTimelines || item.track !== "product") && (
+                {showMarker && (previousMarker || nextMarker) && (
                   <View
+                    testID="journal-timeline-line"
+                    accessible={false}
                     style={{
                       position: "absolute",
-                      top: index === 0 ? 22 : 0,
-                      bottom: index === entries.length - 1 ? undefined : 0,
-                      height:
-                        index === entries.length - 1
-                          ? index
-                            ? 22
-                            : 0
-                          : undefined,
+                      top: previousMarker ? 0 : 22,
+                      bottom: nextMarker ? 0 : undefined,
+                      height: nextMarker ? undefined : 22,
                       width: 1,
                       backgroundColor: colors.border,
                     }}
                   />
                 )}
                 <View
+                  testID="journal-timeline-marker"
+                  accessible={false}
                   style={{
+                    display: showMarker ? "flex" : "none",
                     marginTop: 16,
                     width: 12,
                     height: 12,
@@ -799,6 +935,45 @@ export default function Journal() {
             onPress={() => change.mutate(panel.entry.id)}
           />
           <Control label={t("common.cancel")} onPress={close} />
+        </Sheet>
+      )}
+      {historyPicker === "category" && (
+        <Sheet title={t("area.label")} close={closeHistoryPicker}>
+          <ScrollView
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={styles.form}
+          >
+            {categoryOptions.map((option) => (
+              <Control
+                key={option}
+                label={categoryLabel(option)}
+                selected={option === category}
+                onPress={() => selectCategory(option)}
+              />
+            ))}
+          </ScrollView>
+        </Sheet>
+      )}
+      {historyPicker === "product" && (
+        <Sheet title={t("journal.historyProduct")} close={closeHistoryPicker}>
+          <ScrollView
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={styles.form}
+          >
+            <Control
+              label={t("journal.allProducts")}
+              selected={activeProductKey === null}
+              onPress={() => selectProduct(null)}
+            />
+            {productOptions.map((option) => (
+              <Control
+                key={option.key}
+                label={option.label}
+                selected={option.key === activeProductKey}
+                onPress={() => selectProduct(option.key)}
+              />
+            ))}
+          </ScrollView>
         </Sheet>
       )}
     </TabScreenFrame>
