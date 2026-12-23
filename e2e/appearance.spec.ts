@@ -112,9 +112,9 @@ test("journal actions and footer retain themed glass instead of primary fills", 
     await expect(page.getByTestId("cera-glass-blur")).toHaveCount(3);
     await period.click();
     await expect(page.getByRole("button", { name: "Save" })).toBeVisible();
-    await page.getByRole("button", { name: "Close" }).click();
+    await page.getByRole("button", { name: "Cancel", exact: true }).click();
     await product.click();
     await expect(page.getByRole("button", { name: "Save" })).toBeVisible();
-    await page.getByRole("button", { name: "Close" }).click();
+    await page.getByRole("button", { name: "Cancel", exact: true }).click();
   }
 });
