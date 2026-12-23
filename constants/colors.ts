@@ -1,7 +1,7 @@
-const espresso = "#34221E";
+const espresso = "#160F0D";
 const milkFoam = "#F3E8E2";
 const roastedCoffee = "#704238";
-const roseCopper = "#E0BCAA";
+const roseCopper = "#DFA88D";
 
 export const Colors = {
   light: {
@@ -12,25 +12,31 @@ export const Colors = {
     onTint: milkFoam,
     tabIconDefault: "#71574F",
     tabIconSelected: roastedCoffee,
-    card: "#EDDDD6",
-    border: "#C9ABA0",
+    card: "#EDE0DA",
+    navSurface: "#F1E5DF",
+    bloom: "#F7EFEB",
+    mutedAccent: "#A25C42",
+    border: "#B99B90",
     error: "#EF4444",
     success: "#10B981",
     subtext: "#654A43",
   },
   dark: {
     text: milkFoam,
-    background: espresso,
-    journalBackground: "#211512",
+    background: "#100A08",
+    journalBackground: "#100A08",
     tint: roseCopper,
     onTint: espresso,
-    tabIconDefault: "#C19F93",
+    tabIconDefault: "#E5D5CD",
     tabIconSelected: roseCopper,
-    card: "#4A302A",
-    border: "#785249",
+    card: "#2A1D19",
+    navSurface: "#30221E",
+    bloom: "#291813",
+    mutedAccent: "#C89462",
+    border: "#78574C",
     error: "#F87171",
     success: "#34D399",
-    subtext: "#D7B7AB",
+    subtext: "#CDB1A5",
   },
 };
 

@@ -88,7 +88,10 @@ function WrappedProductField({
   const { colors } = useTheme();
 
   return (
-    <View style={{ borderRadius: 16, backgroundColor: colors.card }}>
+    <View
+      testID="cera-focus-shell"
+      style={{ borderRadius: 16, backgroundColor: colors.card }}
+    >
       {/* Size the box from the full value, including names chosen from the catalog. */}
       <NativeText
         accessible={false}
@@ -108,6 +111,7 @@ function WrappedProductField({
         submitBehavior="submit"
         placeholder={placeholder}
         placeholderTextColor={colors.subtext}
+        selectionColor={colors.tint}
         value={value}
         onChangeText={(text) => onChangeText(text.replace(/[\r\n]+/g, " "))}
         style={[
@@ -727,6 +731,13 @@ function ProductForm({
                   height="100%"
                   backgroundColor="transparent"
                   borderWidth={0}
+                  focusStyle={{
+                    borderColor: colors.tint,
+                    outlineColor: colors.tint,
+                    outlineStyle: "none",
+                    outlineWidth: 0,
+                  }}
+                  selectionColor={colors.tint}
                   color={colors.text}
                   placeholder="12"
                   value={pao}
@@ -891,6 +902,11 @@ function ProductForm({
                   backgroundColor={colors.card}
                   color={colors.tint}
                   borderWidth={0}
+                  focusStyle={{
+                    borderColor: colors.tint,
+                    outlineColor: colors.tint,
+                  }}
+                  selectionColor={colors.tint}
                   value={intervalDays}
                   onChangeText={setIntervalDays}
                   keyboardType="numeric"

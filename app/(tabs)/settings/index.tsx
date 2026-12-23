@@ -267,7 +267,7 @@ export default function SettingsScreen() {
   return (
     <TabScreenFrame backgroundColor={colors.background}>
       <PageTitleBar title={t("tabs.settings")} />
-      <ScrollView flex={1} backgroundColor={colors.background}>
+      <ScrollView flex={1}>
         <YStack padding={20} paddingBottom={40}>
           {/* Ingredient Analysis Section */}
           <YStack marginBottom={32}>
@@ -286,7 +286,7 @@ export default function SettingsScreen() {
               borderWidth={1}
               overflow="hidden"
               backgroundColor={colors.card}
-              borderColor={colors.border}
+              borderColor={colors.border + "66"}
             >
               <XStack
                 alignItems="center"
@@ -358,7 +358,7 @@ export default function SettingsScreen() {
               borderWidth={1}
               overflow="hidden"
               backgroundColor={colors.card}
-              borderColor={colors.border}
+              borderColor={colors.border + "66"}
             >
               {locales.map((language, index) => (
                 <React.Fragment key={language}>
@@ -428,7 +428,7 @@ export default function SettingsScreen() {
               borderWidth={1}
               overflow="hidden"
               backgroundColor={colors.card}
-              borderColor={colors.border}
+              borderColor={colors.border + "66"}
             >
               <XStack
                 alignItems="center"
@@ -452,7 +452,7 @@ export default function SettingsScreen() {
                   {t("settings.light")}
                 </Text>
               </XStack>
-              <Separator marginLeft={48} backgroundColor={colors.border} />
+
               <XStack
                 alignItems="center"
                 padding={16}
@@ -475,7 +475,7 @@ export default function SettingsScreen() {
                   {t("settings.dark")}
                 </Text>
               </XStack>
-              <Separator marginLeft={48} backgroundColor={colors.border} />
+
               <XStack
                 alignItems="center"
                 padding={16}
@@ -519,7 +519,7 @@ export default function SettingsScreen() {
                 borderWidth={1}
                 overflow="hidden"
                 backgroundColor={colors.card}
-                borderColor={colors.border}
+                borderColor={colors.border + "66"}
               >
                 <SettingsRow
                   icon={<Download size={20} color={colors.text} />}
@@ -530,7 +530,7 @@ export default function SettingsScreen() {
                   onPress={handleExportData}
                   colors={colors}
                 />
-                <Separator marginLeft={48} backgroundColor={colors.border} />
+
                 <SettingsRow
                   icon={<Trash2 size={20} color={colors.error} />}
                   label={t("settings.deleteAllData")}
@@ -560,7 +560,7 @@ export default function SettingsScreen() {
               borderWidth={1}
               overflow="hidden"
               backgroundColor={colors.card}
-              borderColor={colors.border}
+              borderColor={colors.border + "66"}
             >
               <SettingsRow
                 icon={<Mail size={20} color={colors.text} />}
@@ -569,7 +569,7 @@ export default function SettingsScreen() {
                 onPress={handleContactSupport}
                 colors={colors}
               />
-              <Separator marginLeft={48} backgroundColor={colors.border} />
+
               <SettingsRow
                 icon={<Star size={20} color={colors.text} />}
                 label={t("settings.rateApp")}
@@ -596,7 +596,7 @@ export default function SettingsScreen() {
               borderWidth={1}
               overflow="hidden"
               backgroundColor={colors.card}
-              borderColor={colors.border}
+              borderColor={colors.border + "66"}
             >
               <SettingsRow
                 icon={<Shield size={20} color={colors.text} />}
@@ -604,7 +604,7 @@ export default function SettingsScreen() {
                 onPress={() => handleOpenURL(PRIVACY_POLICY_URL)}
                 colors={colors}
               />
-              <Separator marginLeft={48} backgroundColor={colors.border} />
+
               <SettingsRow
                 icon={<FileText size={20} color={colors.text} />}
                 label={t("settings.terms")}

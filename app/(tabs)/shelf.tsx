@@ -23,7 +23,7 @@ import {
 } from "lucide-react-native";
 import { useRouter } from "expo-router";
 import { addMonths, differenceInDays, parseISO } from "date-fns";
-import { Image } from "expo-image";
+import { ProductThumbnail } from "@/components/ProductThumbnail";
 import {
   detectConflicts,
   detectIngredients,
@@ -90,44 +90,14 @@ const ProductRow = React.memo(function ProductRow({
     <XStack
       alignItems="center"
       justifyContent="space-between"
-      borderRadius={20}
-      padding={16}
-      marginBottom={12}
-      backgroundColor={colors.card}
-      shadowColor="#000"
-      shadowOffset={{ width: 0, height: 2 }}
-      shadowOpacity={0.05}
-      shadowRadius={8}
-      elevation={2}
+      borderRadius={16}
+      paddingHorizontal={4}
+      paddingVertical={12}
+      marginBottom={10}
     >
       <XStack alignItems="center" flex={1} minWidth={0}>
-        <YStack
-          width={56}
-          height={56}
-          borderRadius={16}
-          justifyContent="center"
-          alignItems="center"
-          marginRight={16}
-          overflow="hidden"
-          backgroundColor={colors.border}
-        >
-          {product.image ? (
-            <Image
-              source={{ uri: product.image }}
-              style={{ width: "100%", height: "100%" }}
-              contentFit="cover"
-            />
-          ) : (
-            <Text
-              fontSize={18}
-              fontWeight="600"
-              textTransform="uppercase"
-              color={colors.subtext}
-            >
-              {product.brand.substring(0, 1)}
-              {product.name.substring(0, 1)}
-            </Text>
-          )}
+        <YStack marginRight={12}>
+          <ProductThumbnail image={product.image} area={product.area} />
         </YStack>
         <YStack flex={1}>
           <Text
@@ -541,6 +511,13 @@ export default function ShelfScreen() {
             size="$2"
             minHeight={44}
             alignSelf="flex-start"
+            marginLeft={68}
+            marginTop={-10}
+            borderRadius={16}
+            backgroundColor="transparent"
+            color={colors.subtext}
+            hoverStyle={{ backgroundColor: colors.card }}
+            pressStyle={{ backgroundColor: colors.card }}
             accessibilityLabel={`${t("area.label")}: ${item.name} · ${t(`area.${productAreaKey(item.area)}`)}`}
             onPress={() => setEditingArea(item.id)}
           >
@@ -601,6 +578,9 @@ export default function ShelfScreen() {
                 {area && (
                   <Button
                     alignSelf="flex-start"
+                    borderRadius={16}
+                    backgroundColor={colors.card}
+                    color={colors.text}
                     onPress={() => setArea(undefined)}
                   >
                     {t("journal.allProducts")}

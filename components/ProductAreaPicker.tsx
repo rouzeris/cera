@@ -29,10 +29,15 @@ export function ProductAreaPicker({
             maxWidth="100%"
             aria-pressed={value === area}
             accessibilityState={{ selected: value === area }}
-            borderColor={value === area ? colors.tint : colors.border}
+            borderRadius={18}
+            borderColor={value === area ? colors.tint : colors.border + "88"}
             borderWidth={1}
-            backgroundColor={colors.card}
-            color={colors.text}
+            backgroundColor={value === area ? colors.tint : colors.card}
+            color={value === area ? colors.onTint : colors.text}
+            hoverStyle={{
+              backgroundColor: value === area ? colors.tint : colors.bloom,
+            }}
+            pressStyle={{ opacity: 0.8 }}
             onPress={() => onChange(area)}
           >
             {t(`area.${area}`)}

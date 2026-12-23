@@ -1,17 +1,23 @@
 import React, { useState, useMemo, useCallback } from "react";
-import { Dimensions, ScrollView as RNScrollView } from "react-native";
+import { Pressable } from "react-native";
 import { YStack, XStack, Text, ScrollView } from "tamagui";
 import {
   format,
   addDays,
   isSameDay,
-  subDays,
   differenceInDays,
   startOfDay,
   isBefore,
   isAfter,
 } from "date-fns";
-import { Check, Sun, Moon, CalendarDays } from "lucide-react-native";
+import {
+  Check,
+  Sun,
+  Moon,
+  CalendarDays,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react-native";
 import { useRouter, useFocusEffect } from "expo-router";
 
 import { useRoutine, TimeOfDay } from "@/context/routine";
@@ -20,12 +26,7 @@ import { useTheme } from "@/context/theme";
 import { useIntl } from "@/context/intl";
 import { PageTitleBar } from "@/components/PageTitleBar";
 import { TabScreenFrame } from "@/components/TabScreenFrame";
-
-const DAY_ITEM_WIDTH = 50;
-const DAY_ITEM_GAP = 5;
-const DAY_ITEM_PITCH = DAY_ITEM_WIDTH + DAY_ITEM_GAP * 2;
-const STRIP_PADDING = 15;
-const TODAY_INDEX = 7;
+import { ProductThumbnail } from "@/components/ProductThumbnail";
 
 export default function RoutineScreen() {
   const [selectedDate, setSelectedDate] = useState(new Date());
@@ -43,17 +44,11 @@ export default function RoutineScreen() {
     }, []),
   );
 
-  const calendarDays = useMemo(() => {
-    const start = subDays(today, TODAY_INDEX);
-    return Array.from({ length: 14 }).map((_, i) => addDays(start, i));
-  }, [today]);
-
-  const initialScrollX = Math.max(
-    0,
-    STRIP_PADDING +
-      TODAY_INDEX * DAY_ITEM_PITCH +
-      DAY_ITEM_PITCH / 2 -
-      Dimensions.get("window").width / 2,
+  // A seven-day window follows the selected date. Arrows retain access to
+  // earlier and later dates without squeezing the day controls.
+  const calendarDays = useMemo(
+    () => Array.from({ length: 7 }, (_, i) => addDays(selectedDate, i - 3)),
+    [selectedDate],
   );
 
   const getProductDetails = (id: string) => products.find((p) => p.id === id);
@@ -117,10 +112,10 @@ export default function RoutineScreen() {
     if (visibleProductIds.length === 0) return null;
 
     return (
-      <YStack marginBottom={30}>
-        <XStack alignItems="center" marginBottom={15}>
+      <YStack marginBottom={36}>
+        <XStack alignItems="center" marginBottom={12}>
           <YStack marginRight={8}>{icon}</YStack>
-          <Text fontSize={18} fontWeight="600" color={colors.text}>
+          <Text fontSize={20} fontWeight="600" color={colors.text}>
             {title}
           </Text>
         </XStack>
@@ -135,54 +130,40 @@ export default function RoutineScreen() {
               <YStack key={id} marginBottom={isLast ? 0 : 12}>
                 <XStack
                   borderRadius={16}
-                  padding={16}
+                  paddingHorizontal={4}
+                  paddingVertical={8}
+                  gap={16}
                   alignItems="center"
                   justifyContent="space-between"
-                  borderWidth={1}
-                  borderColor="transparent"
-                  backgroundColor={completed ? colors.background : colors.card}
-                  shadowColor="#000"
-                  shadowOffset={{ width: 0, height: 2 }}
-                  shadowOpacity={completed ? 0 : 0.05}
-                  shadowRadius={8}
-                  elevation={completed ? 0 : 2}
                   pressStyle={{ opacity: 0.7 }}
                   onPress={() => handleToggle(id, timeOfDay)}
                   role="checkbox"
                   aria-checked={completed}
                   aria-label={`${product.brand} ${product.name}`}
                 >
+                  <ProductThumbnail
+                    image={product.image}
+                    area={product.area}
+                    size={42}
+                  />
                   <YStack flex={1}>
-                    <Text
-                      fontSize={12}
-                      fontWeight="600"
-                      marginBottom={2}
-                      textTransform="uppercase"
-                      letterSpacing={0.5}
-                      color={colors.tint}
-                      opacity={completed ? 0.5 : 1}
-                      textDecorationLine={completed ? "line-through" : "none"}
-                    >
-                      {product.brand}
-                    </Text>
-                    <Text
-                      fontSize={16}
-                      fontWeight="500"
-                      color={colors.text}
-                      opacity={completed ? 0.5 : 1}
-                      textDecorationLine={completed ? "line-through" : "none"}
-                    >
+                    <Text fontSize={16} fontWeight="500" color={colors.text}>
                       {product.name}
                     </Text>
+                    {!!product.brand && (
+                      <Text fontSize={11} color={colors.subtext} marginTop={2}>
+                        {product.brand}
+                      </Text>
+                    )}
                   </YStack>
                   <YStack
-                    width={24}
-                    height={24}
-                    borderRadius={12}
-                    borderWidth={2}
+                    width={28}
+                    height={28}
+                    borderRadius={14}
+                    borderWidth={1.5}
                     justifyContent="center"
                     alignItems="center"
-                    borderColor={completed ? colors.tint : colors.border}
+                    borderColor={colors.tint}
                     backgroundColor={completed ? colors.tint : "transparent"}
                   >
                     {completed && (
@@ -212,67 +193,95 @@ export default function RoutineScreen() {
             borderRadius={20}
             justifyContent="center"
             alignItems="center"
-            backgroundColor={colors.card}
+            backgroundColor="transparent"
             onPress={() => router.push("/calendar")}
             role="button"
             aria-label={t("a11y.openCalendar")}
             hitSlop={8}
           >
-            <CalendarDays size={20} color={colors.tint} />
+            <CalendarDays size={25} color={colors.text} />
           </YStack>
         }
       />
 
-      <YStack marginBottom={10}>
-        <RNScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentOffset={{ x: initialScrollX, y: 0 }}
-          contentContainerStyle={{ paddingHorizontal: STRIP_PADDING }}
-          role="tablist"
-        >
+      <YStack paddingHorizontal={22} marginBottom={16} gap={8}>
+        <XStack justifyContent="center" alignItems="center" gap={12}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t("a11y.previousDay")}
+            onPress={() => setSelectedDate((date) => addDays(date, -1))}
+            style={{
+              width: 44,
+              height: 44,
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <ChevronLeft size={22} color={colors.text} />
+          </Pressable>
+          <Text fontSize={18} fontWeight="600" color={colors.text}>
+            {formatDate(
+              selectedDate,
+              selectedDate.getFullYear() === today.getFullYear()
+                ? "shortDayMonth"
+                : "productDate",
+            )}
+          </Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t("a11y.nextDay")}
+            onPress={() => setSelectedDate((date) => addDays(date, 1))}
+            style={{
+              width: 44,
+              height: 44,
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <ChevronRight size={22} color={colors.text} />
+          </Pressable>
+        </XStack>
+        <XStack role="tablist" justifyContent="space-between">
           {calendarDays.map((date) => {
             const isSelected = isSameDay(date, selectedDate);
             const isToday = isSameDay(date, today);
 
             return (
               <YStack
-                key={date.toISOString()}
-                width={DAY_ITEM_WIDTH}
-                height={70}
+                key={format(date, "yyyy-MM-dd")}
+                flex={1}
+                minWidth={0}
+                minHeight={58}
                 justifyContent="center"
                 alignItems="center"
-                marginHorizontal={DAY_ITEM_GAP}
-                borderRadius={16}
-                backgroundColor={isSelected ? colors.tint : "transparent"}
+                gap={4}
                 onPress={() => setSelectedDate(date)}
                 role="tab"
                 aria-label={formatDate(date, "longDayMonth")}
                 aria-selected={isSelected}
               >
                 <Text
-                  fontSize={12}
-                  marginBottom={4}
-                  fontWeight="500"
-                  textTransform="uppercase"
-                  color={isSelected ? colors.onTint : colors.subtext}
+                  fontSize={13}
+                  fontWeight={isSelected ? "600" : "400"}
+                  color={isSelected ? colors.tint : colors.subtext}
                 >
                   {formatDate(date, "weekdayShort")}
                 </Text>
                 <YStack
-                  width={32}
-                  height={32}
+                  width={38}
+                  height={34}
+                  maxWidth="100%"
                   justifyContent="center"
                   alignItems="center"
-                  borderRadius={16}
-                  backgroundColor={
-                    isToday && !isSelected ? colors.border : "transparent"
-                  }
+                  borderRadius={17}
+                  borderWidth={isSelected ? 1 : 0}
+                  borderColor={colors.tint}
+                  backgroundColor={isSelected ? colors.card : "transparent"}
                 >
                   <Text
                     fontSize={16}
-                    fontWeight="600"
-                    color={isSelected ? colors.onTint : colors.text}
+                    fontWeight={isSelected || isToday ? "600" : "400"}
+                    color={isSelected ? colors.tint : colors.text}
                   >
                     {format(date, "d")}
                   </Text>
@@ -280,14 +289,14 @@ export default function RoutineScreen() {
               </YStack>
             );
           })}
-        </RNScrollView>
+        </XStack>
       </YStack>
 
       <ScrollView
         flex={1}
         contentContainerStyle={{
-          padding: 20,
-          paddingTop: 10,
+          padding: 22,
+          paddingTop: 14,
           paddingBottom: 40,
         }}
       >
@@ -326,24 +335,15 @@ export default function RoutineScreen() {
           <>
             {renderRoutineSection(
               t("routine.morning"),
-              <Sun size={20} color={colors.tint} />,
+              <Sun size={24} color={colors.tint} />,
               routineConfig.morning,
               "morning",
             )}
             {renderRoutineSection(
               t("routine.evening"),
-              <Moon size={20} color={colors.text} />,
+              <Moon size={24} color={colors.tint} />,
               routineConfig.evening,
               "evening",
-            )}
-
-            {(routineConfig.morning.length > 0 ||
-              routineConfig.evening.length > 0) && (
-              <YStack marginTop={20} alignItems="center">
-                <Text fontSize={13} color={colors.subtext}>
-                  {formatDate(selectedDate, "longDayMonth")}
-                </Text>
-              </YStack>
             )}
           </>
         )}

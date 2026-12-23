@@ -72,6 +72,8 @@ const enTranslations = {
   "a11y.previousMonth": "Previous month",
   "a11y.nextMonth": "Next month",
   "a11y.openCalendar": "Open usage calendar",
+  "a11y.previousDay": "Previous day",
+  "a11y.nextDay": "Next day",
   "add.addPhoto": "Add Photo",
   "add.brand": "Brand",
   "add.brandPlaceholder": "e.g. The Ordinary",
@@ -246,6 +248,8 @@ const translations = {
     "a11y.previousMonth": "Poprzedni miesiąc",
     "a11y.nextMonth": "Następny miesiąc",
     "a11y.openCalendar": "Otwórz kalendarz użycia",
+    "a11y.previousDay": "Poprzedni dzień",
+    "a11y.nextDay": "Następny dzień",
     "add.addPhoto": "Dodaj zdjęcie",
     "add.brand": "Marka",
     "add.brandPlaceholder": "np. The Ordinary",
@@ -418,6 +422,8 @@ const translations = {
     "a11y.previousMonth": "Попередній місяць",
     "a11y.nextMonth": "Наступний місяць",
     "a11y.openCalendar": "Відкрити календар використання",
+    "a11y.previousDay": "Попередній день",
+    "a11y.nextDay": "Наступний день",
     "add.addPhoto": "Додати фото",
     "add.brand": "Бренд",
     "add.brandPlaceholder": "напр. The Ordinary",
@@ -537,6 +543,7 @@ const intlLocaleTags = {
 
 const dateFormatOptions = {
   dayMonth: { day: "numeric", month: "long", year: "numeric" },
+  shortDayMonth: { day: "numeric", month: "short" },
   longDayMonth: { weekday: "long", day: "numeric", month: "long" },
   monthYear: { month: "long", year: "numeric" },
   productDate: { day: "2-digit", month: "short", year: "numeric" },
@@ -620,6 +627,10 @@ export const [IntlProvider, useIntl] = createContextHook(() => {
       dayMonth: new Intl.DateTimeFormat(
         intlLocaleTags[locale],
         dateFormatOptions.dayMonth,
+      ),
+      shortDayMonth: new Intl.DateTimeFormat(
+        intlLocaleTags[locale],
+        dateFormatOptions.shortDayMonth,
       ),
       longDayMonth: new Intl.DateTimeFormat(
         intlLocaleTags[locale],
