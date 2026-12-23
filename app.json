@@ -60,7 +60,7 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
-        "backgroundColor": "#160F0D"
+        "backgroundColor": "#F43D47"
       },
       "package": "app.rork.kalendarz_kosmetykow_twarz",
       "permissions": [
