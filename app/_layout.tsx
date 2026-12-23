@@ -8,12 +8,13 @@ import * as SplashScreen from "expo-splash-screen";
 import React, { useEffect, useMemo, useState } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { useColorScheme } from "react-native";
+import { Platform, useColorScheme } from "react-native";
 import { TamaguiProvider } from "tamagui";
 import { StatusBar } from "expo-status-bar";
 import { tamaguiConfig } from "../tamagui.config";
 
 import "../tamagui-web.css";
+import "../cera-focus.css";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -21,6 +22,15 @@ const queryClient = new QueryClient();
 function RootNavigator() {
   const { colors, colorScheme } = useTheme();
   const { t } = useIntl();
+
+  useEffect(() => {
+    if (Platform.OS === "web" && typeof document !== "undefined") {
+      document.documentElement.style.setProperty(
+        "--cera-focus-ring",
+        colors.tint,
+      );
+    }
+  }, [colors.tint]);
 
   return (
     <GestureHandlerRootView

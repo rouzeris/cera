@@ -306,6 +306,7 @@ function Editor({
     ],
     keyboardAppearance: colorScheme,
     placeholderTextColor: colors.subtext,
+    selectionColor: colors.tint,
   };
   function changeArea(area: ProductArea, newProduct = entry.newProduct) {
     const allowed: readonly SkinObservation[] = areaSymptoms[area];
@@ -552,6 +553,7 @@ export default function Journal() {
       />
       <YStack paddingHorizontal={22} gap={16} paddingBottom={16}>
         <XStack
+          testID="journal-search-shell"
           alignItems="center"
           paddingHorizontal={12}
           gap={8}
@@ -567,6 +569,7 @@ export default function Journal() {
             accessibilityLabel={t("journal.search")}
             placeholder={t("journal.search")}
             placeholderTextColor={colors.subtext}
+            selectionColor={colors.tint}
             onChangeText={setSearch}
           />
           {!!search && (
