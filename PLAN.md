@@ -1,85 +1,27 @@
 # Cera — Plan
 
-## Current state (2026-07-03)
+## Now
 
-**Stack:** Expo 54, React Native 0.81, Tamagui, TypeScript, Bun. i18n: PL/UA/EN (#8 merged).
-**Architecture:** local-first — AsyncStorage is the source of truth, no backend yet.
+- Local-first Expo app (PL/UA/EN): morning/evening routine, cosmetic shelf with PAO and expiry, private skin journal with separate cycle and new-product observations.
+- Convex powers optional catalog search and the landing waitlist. AsyncStorage is the source of truth for personal routine, shelf and diary; offline use must remain possible.
+- Astro landing at cera.love; keep legal pages and localized product imagery up to date.
 
-Works: 14-day calendar with morning/evening routine tracking, product shelf with
-PAO/expiry, add-product flow (daily / specific days / interval), themes,
-iOS + Android + Web, 11 Playwright e2e tests (web).
+## Next
 
-In flight: **PR #10** — flatten `expo/` into repo root, prettier, hk pre-commit
-hooks, mise.toml, GitHub Actions CI (closes #9).
+- Complete the beta on physical iOS and Android and validate accessibility (contrast, text size, VoiceOver/TalkBack).
+- Optional, discreet life-stage markers in the private journal (pregnancy, postpartum, perimenopause and menopause); never attribute observations to hormones or products.
+- Catalog: known products plus “save for myself” and separate proposed submissions with moderation. Preserve attribution and licensing rules in [catalog-seeding.md](docs/catalog-seeding.md).
+- Ingredient-photo OCR, editable label text, contextual ingredient explanations; do not score products as universally good/bad.
+- Backup/sync and auth through Convex, while preserving local-first behavior. Later: contextual reviews/ratings and purchase locations, clearly marked paid links; non-diagnostic product comparison/assistant with serious symptoms referred to a clinician.
+- Optional tips, onboarding, weekly insights and themes/customization. Monetization and analytics remain undecided.
 
-## Decisions
+## Release checklist
 
-- **Backend: Convex.** Auth, backup/sync, shared product archive, assistant
-  actions. Picked for velocity + end-to-end TS types; scheduled functions later
-  cover "product expires soon" notifications; self-hostable if we outgrow it.
-- **Local-first stays.** Convex is backup + shared data + server-side secrets,
-  not the source of truth for "did I do my evening routine". App must work offline.
-- **Web hosting: Vercel** (static export), privacy/terms on the same domain.
+- Finalize store identity, scheme and bundle/package IDs **before first store upload**; do not change identifiers of existing installs casually.
+- Finish support/contact, data export/import and confirmed delete flow. Verify privacy and terms; set waitlist endpoint only when releasing.
+- Prepare signing and build profiles, TestFlight/Play beta, store listing and screenshots; consider error reporting after launch.
+- Replace the local-only Lefos leaf-shadow trial asset `www/public/shadows-loop.mp4` with an original/licensed clip before deploying it; preserve its gitignore rule.
 
-## Roadmap
+## Technical backlog
 
-### 1. Domain & identity — blocks store submission and legal
-
-- [x] Buy domain (#1): **cera.love** (bought 2026-07-03)
-- [ ] Rebrand identifiers **before first store upload** (irreversible after):
-      `app.json` `scheme`, `ios.bundleIdentifier`, `android.package`,
-      market URL in `app/(tabs)/settings/index.tsx`, README
-- [x] Landing page built (`www/` — Astro + React, PL/UA/EN, waitlist form,
-      `/privacy` + `/terms` rendered from `legal/*.md`)
-- [ ] Deploy landing to Vercel; set `PUBLIC_WAITLIST_URL` (Convex HTTP action)
-      to activate the waitlist form
-
-### 2. Backend foundation (Convex)
-
-- [ ] Convex project + schema, wire client into Expo
-- [ ] Logowanie (#3) — Convex Auth
-- [ ] Backup/sync of products + routines (opportunistic, local-first preserved)
-
-### 3. Features
-
-- [ ] Porady (#5) — static tips screen; no backend needed, can ship anytime
-- [ ] Archiwum (#4) — shared product DB with user submissions in Convex;
-      needs a moderation story before opening submissions
-- [ ] Asystent (#6) — Convex action → Claude, streaming. API key server-side
-      only. System prompt: harmless advice only + red-flag symptom list that
-      escalates to "see a doctor"
-
-### 4. App Store
-
-- [ ] Settings completion: support/contact, rate-the-app, JSON export/import,
-      delete-all-data with confirmation
-- [ ] `app.json`: buildNumber, versionCode, `ITSAppUsesNonExemptEncryption: false`,
-      privacy policy + support URLs
-- [ ] EAS build profiles (development + production), TestFlight beta
-- [ ] App Store Connect listing: name, subtitle, description, keywords, screenshots
-
-### 5. Hardening & polish (post-launch OK)
-
-- [ ] Sentry error tracking
-- [ ] Accessibility audit (VoiceOver/TalkBack, text sizes, contrast)
-- [ ] Onboarding flow for new users
-- [ ] Streaks / weekly insights
-
-### Parked
-
-- Monetization (RevenueCat) — undecided; re-add only if monetizing
-- Vitest unit tests — add when pure logic (frequency/PAO calc) grows past e2e coverage
-- OCR ze zdjęcia przy dodawaniu produktu — świadomie później
-- Analytics — decide vendor when there are users to measure
-
-## TODO — cleanup po migracji z Rork (2026-05-31)
-
-- [ ] Rebranding identyfikatorów — patrz Roadmap 1 (świadomie nieruszane do decyzji o domenie)
-- [ ] `bun test` odpala test runner Buna zamiast Playwrighta — CI używa
-      `bun run test`; ewentualnie przemianować skrypt na `test:e2e`
-- [ ] Deprecated `ImagePicker.MediaTypeOptions` → `ImagePicker.MediaType` (warn przy starcie)
-
-## Open questions
-
-- Monetization: free forever vs subscription (determines RevenueCat return)
-- Archiwum moderation: who approves user-submitted products?
+Track remaining mobile-audit work in issues [#17](https://github.com/rouzeris/cera/issues/17), [#18](https://github.com/rouzeris/cera/issues/18), [#20](https://github.com/rouzeris/cera/issues/20), [#22](https://github.com/rouzeris/cera/issues/22), [#24](https://github.com/rouzeris/cera/issues/24). Recheck against current code before implementation (some may already be resolved). Review rapid-tap writes and IDs before sync, consider list virtualization only for substantial catalog lists.
