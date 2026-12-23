@@ -183,7 +183,7 @@ export default function RoutineScreen() {
     routineConfig.morning.length === 0 && routineConfig.evening.length === 0;
 
   return (
-    <TabScreenFrame backgroundColor={colors.background}>
+    <TabScreenFrame>
       <PageTitleBar
         title={t("routine.title")}
         rightElement={

@@ -12,6 +12,14 @@ test("tab switches keep the header and bottom navigation in place", async ({
   const title = page.getByText("My Routine", { exact: true });
   await expect(title).toBeVisible();
 
+  const background = page.getByTestId("tabs-background");
+  await expect(background).toHaveCSS("background-image", /linear-gradient/);
+  expect(await background.boundingBox()).toEqual({
+    x: 0,
+    y: 0,
+    width: 393,
+    height: 852,
+  });
   const initialHeader = await title.boundingBox();
   const initialTab = await routine.boundingBox();
   expect(initialHeader).not.toBeNull();
@@ -31,6 +39,18 @@ test("tab switches keep the header and bottom navigation in place", async ({
     const heading = page.getByText(label, { exact: true }).first();
     await expect(heading).toBeVisible();
     await expect(tab).toHaveAttribute("aria-selected", "true");
+    // A selected tab alone does not guarantee that the old scene stopped painting.
+    await expect
+      .poll(() =>
+        page
+          .locator('[role="heading"]')
+          .evaluateAll((titles) =>
+            titles
+              .filter((title) => title.checkVisibility({ checkOpacity: true }))
+              .map((title) => title.textContent),
+          ),
+      )
+      .toEqual([label]);
     const header = await heading.boundingBox();
     const bottom = await routine.boundingBox();
     expect(Math.abs(header!.y - initialHeader!.y)).toBeLessThanOrEqual(1);

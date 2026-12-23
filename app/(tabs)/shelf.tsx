@@ -529,7 +529,7 @@ export default function ShelfScreen() {
   };
 
   return (
-    <TabScreenFrame backgroundColor={colors.background}>
+    <TabScreenFrame>
       <PageTitleBar
         title={t("shelf.title")}
         rightElement={

@@ -5,7 +5,6 @@ import {
   Droplet,
   SprayCan,
   ChevronUp,
-  Info,
   MoreHorizontal,
   Search,
   X,
@@ -101,7 +100,11 @@ function Control({
         wide && styles.wide,
         {
           minHeight: primary || ghost ? 56 : 44,
-          borderRadius: ghost ? 28 : selected === undefined ? 16 : 22,
+          borderRadius: ghost
+            ? 28
+            : primary || selected !== undefined
+              ? 22
+              : 16,
           backgroundColor: filled ? colors.tint : colors.card,
           opacity: disabled ? 0.55 : pressed ? 0.8 : 1,
         },
@@ -113,6 +116,7 @@ function Control({
           minHeight: 40,
         },
         ghost && {
+          zIndex: 0,
           width: "100%",
           paddingHorizontal: 24,
           minHeight: 52,
@@ -470,8 +474,7 @@ function Editor({
 
 type Panel =
   | { kind: "editor"; entry: JournalDraft }
-  | { kind: "options" | "confirm"; entry: SkinJournalEntry }
-  | { kind: "privacy" };
+  | { kind: "options" | "confirm"; entry: SkinJournalEntry };
 export default function Journal() {
   const { t, formatDate } = useIntl();
   const { colors, showProductTimelines } = useTheme();
@@ -539,20 +542,8 @@ export default function Journal() {
     );
   });
   return (
-    <TabScreenFrame backgroundColor={colors.journalBackground}>
-      <PageTitleBar
-        title={t("journal.title")}
-        rightElement={
-          <Pressable
-            style={styles.icon}
-            accessibilityRole="button"
-            accessibilityLabel={t("journal.info")}
-            onPress={() => open({ kind: "privacy" })}
-          >
-            <Info size={22} color={colors.tint} />
-          </Pressable>
-        }
-      />
+    <TabScreenFrame>
+      <PageTitleBar title={t("journal.title")} />
       <YStack paddingHorizontal={22} gap={16} paddingBottom={16}>
         <XStack
           testID="journal-search-shell"
@@ -764,13 +755,6 @@ export default function Journal() {
           pending={change.isPending}
           error={change.isError}
         />
-      )}
-      {panel?.kind === "privacy" && (
-        <Sheet title={t("journal.info")} close={close}>
-          <Text color={colors.text} lineHeight={22}>
-            {t("journal.privacy")}
-          </Text>
-        </Sheet>
       )}
       {panel?.kind === "options" && (
         <Sheet title={t("journal.menu")} close={close}>

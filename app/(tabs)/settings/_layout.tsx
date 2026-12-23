@@ -14,7 +14,7 @@ export default function SettingsLayout() {
         },
         headerTintColor: colors.text,
         headerShadowVisible: false,
-        contentStyle: { backgroundColor: colors.background },
+        contentStyle: { backgroundColor: "transparent" },
         title: t("tabs.settings"),
       }}
     >
