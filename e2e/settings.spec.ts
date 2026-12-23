@@ -36,7 +36,7 @@ test.describe("Settings & Preferences", () => {
     expect(theme).toBe("light");
   });
 
-  test("renders the new espresso navigation palette in both themes", async ({
+  test("uses bronze for the active tab and neutral icons in both themes", async ({
     page,
   }) => {
     const tabBar = page.getByRole("tablist").locator("..");
@@ -46,11 +46,19 @@ test.describe("Settings & Preferences", () => {
     const activeTab = page
       .getByRole("tab", { name: "Settings" })
       .getByText("Settings");
-    const activeIcon = page
-      .getByRole("tab", { name: "Settings" })
-      .locator('svg[stroke="#FF716A" i], svg[stroke="#BC263A" i]');
-    await expect(activeTab).toHaveCSS("color", "rgb(255, 113, 106)");
-    await expect(activeIcon).toHaveCSS("stroke", "rgb(255, 113, 106)");
+    const iconColor = (name: string) =>
+      page
+        .getByRole("tab", { name, exact: true })
+        .locator("svg")
+        .evaluateAll((icons) => {
+          const shown = icons.find((icon) =>
+            icon.checkVisibility({ checkOpacity: true }),
+          );
+          return shown && getComputedStyle(shown).stroke;
+        });
+    await expect(activeTab).toHaveCSS("color", "rgb(221, 162, 114)");
+    await expect.poll(() => iconColor("Settings")).toBe("rgb(221, 162, 114)");
+    await expect.poll(() => iconColor("Shelf")).toBe("rgb(214, 207, 202)");
     await page.reload();
     await expect(tint).toHaveCSS("background-color", "rgba(48, 34, 30, 0.72)");
     await page.getByText("Light", { exact: true }).click();
@@ -58,8 +66,9 @@ test.describe("Settings & Preferences", () => {
       "background-color",
       "rgba(241, 229, 223, 0.72)",
     );
-    await expect(activeTab).toHaveCSS("color", "rgb(188, 38, 58)");
-    await expect(activeIcon).toHaveCSS("stroke", "rgb(188, 38, 58)");
+    await expect(activeTab).toHaveCSS("color", "rgb(136, 80, 45)");
+    await expect.poll(() => iconColor("Settings")).toBe("rgb(136, 80, 45)");
+    await expect.poll(() => iconColor("Shelf")).toBe("rgb(96, 91, 88)");
   });
 
   test("access legal and support options", async ({ page }) => {

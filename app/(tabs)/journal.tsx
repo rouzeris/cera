@@ -105,13 +105,13 @@ function Control({
             : primary || selected !== undefined
               ? 22
               : 16,
-          backgroundColor: filled ? colors.tint : colors.card,
+          backgroundColor: filled ? colors.primary : colors.card,
           opacity: disabled ? 0.55 : pressed ? 0.8 : 1,
         },
         outlinePill && {
-          backgroundColor: filled ? colors.tint : "transparent",
+          backgroundColor: filled ? colors.primary : "transparent",
           borderWidth: 1,
-          borderColor: colors.tint + "AA",
+          borderColor: filled ? colors.primary : colors.border,
           borderRadius: 22,
           minHeight: 40,
         },
@@ -136,7 +136,7 @@ function Control({
         fontSize={ghost ? 16 : 14}
         lineHeight={ghost ? 22 : 19}
         fontWeight={ghost || (outlinePill && !selected) ? "500" : "600"}
-        color={ghost ? colors.text : filled ? colors.onTint : colors.text}
+        color={ghost ? colors.text : filled ? colors.onPrimary : colors.text}
       >
         {displayLabel ?? label}
       </Text>
@@ -651,12 +651,12 @@ export default function Journal() {
                     height: 12,
                     borderRadius: 6,
                     borderWidth: 2,
-                    borderColor: colors.tint,
+                    borderColor: colors.neutral,
                     backgroundColor:
                       item.track === "product" ||
                       (!item.track && !!item.newProduct && !item.period)
                         ? colors.journalBackground
-                        : colors.tint,
+                        : colors.neutral,
                   }}
                 />
               </YStack>
@@ -676,7 +676,7 @@ export default function Journal() {
                     accessibilityLabel={t("journal.menu") + " · " + date}
                     onPress={() => open({ kind: "options", entry: item })}
                   >
-                    <MoreHorizontal color={colors.tint} size={22} />
+                    <MoreHorizontal color={colors.neutral} size={22} />
                   </Pressable>
                 </XStack>
                 <XStack gap={4} flexWrap="wrap" alignItems="center">
@@ -732,9 +732,9 @@ export default function Journal() {
                 }
               >
                 {track === "period" ? (
-                  <Droplet size={23} strokeWidth={1.6} color={colors.tint} />
+                  <Droplet size={23} strokeWidth={1.6} color={colors.text} />
                 ) : (
-                  <SprayCan size={23} strokeWidth={1.6} color={colors.tint} />
+                  <SprayCan size={23} strokeWidth={1.6} color={colors.text} />
                 )}
               </View>
             }

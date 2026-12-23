@@ -490,7 +490,7 @@ function ProductForm({
             paddingHorizontal={16}
             paddingVertical={8}
             borderRadius={20}
-            backgroundColor={canSave ? colors.tint : colors.border}
+            backgroundColor={canSave ? colors.primary : colors.border}
             opacity={canSave ? 1 : 0.7}
             onPress={handleSave}
             disabled={!canSave}
@@ -498,7 +498,7 @@ function ProductForm({
             <Text
               fontWeight="600"
               fontSize={14}
-              color={canSave ? colors.onTint : colors.subtext}
+              color={canSave ? colors.onPrimary : colors.subtext}
             >
               {t("common.save")}
             </Text>
@@ -535,7 +535,7 @@ function ProductForm({
                 />
               ) : (
                 <YStack alignItems="center">
-                  <Camera size={32} color={colors.tabIconDefault} />
+                  <Camera size={32} color={colors.neutral} />
                   <Text fontSize={12} fontWeight="500" color={colors.subtext}>
                     {t("add.addPhoto")}
                   </Text>

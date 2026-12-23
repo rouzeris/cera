@@ -32,7 +32,7 @@ export default function TabLayout() {
           return {
             tabBarActiveTintColor: colors.tabIconSelected,
             tabBarLabelPosition: "below-icon",
-            tabBarInactiveTintColor: colors.tabIconDefault,
+            tabBarInactiveTintColor: colors.neutral,
             headerShown: false,
             animation: "none",
             lazy: Platform.OS !== "ios",

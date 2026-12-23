@@ -1,8 +1,8 @@
 import { expect, test, type Locator } from "@playwright/test";
 
 const themes = [
-  ["dark", "rgb(255, 113, 106)"],
-  ["light", "rgb(188, 38, 58)"],
+  ["dark", "rgb(223, 168, 141)"],
+  ["light", "rgb(112, 66, 56)"],
 ] as const;
 
 for (const [mode, color] of themes) {

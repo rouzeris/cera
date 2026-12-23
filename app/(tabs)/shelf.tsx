@@ -490,7 +490,7 @@ export default function ShelfScreen() {
             borderRadius={20}
             justifyContent="center"
             alignItems="center"
-            backgroundColor={colors.tint}
+            backgroundColor={colors.primary}
             shadowOffset={{ width: 0, height: 4 }}
             shadowOpacity={0.3}
             shadowRadius={8}
@@ -500,7 +500,7 @@ export default function ShelfScreen() {
             aria-label={t("add.title")}
             hitSlop={8}
           >
-            <Plus size={24} color={colors.onTint} />
+            <Plus size={24} color={colors.onPrimary} />
           </YStack>
         }
       />
@@ -580,10 +580,10 @@ export default function ShelfScreen() {
                 paddingHorizontal={24}
                 paddingVertical={14}
                 borderRadius={24}
-                backgroundColor={colors.tint}
+                backgroundColor={colors.primary}
                 onPress={() => router.push("/add-product")}
               >
-                <Text color={colors.onTint} fontWeight="600" fontSize={16}>
+                <Text color={colors.onPrimary} fontWeight="600" fontSize={16}>
                   {t("shelf.addFirst")}
                 </Text>
               </YStack>

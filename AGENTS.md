@@ -1,3 +1,12 @@
+# Cera development
+
+- Use Bun (`bunx`, not `npx`). Run `hk check --all` and relevant tests; Playwright covers complete user flows.
+- Keep routine, shelf and journal local-first and preserve data on upgrades. Maintain PL/UA/EN and accessible light/dark UI.
+- UI PR descriptions must show before/after screenshots of the actual UI at the same representative state and viewport, including mobile changes; new UI needs an after screenshot. Label platform/device, use demo data only, and prefer inline PR attachments over committed images.
+- Keep the existing logo and Inter typography. See [DESIGN.md](DESIGN.md) for visual guidance.
+- Use Impeccable (skill, context, reviews, detector) only when explicitly requested or to address CI findings. Keep automatic hooks disabled; CI detection remains enabled.
+- Never deploy the third-party `www/public/shadows-loop.mp4` test asset.
+
 <!-- convex-ai-start -->
 
 This project uses [Convex](https://convex.dev) as its backend.
@@ -11,11 +20,3 @@ Convex agent skills for common tasks can be installed by running
 `npx convex ai-files install`.
 
 <!-- convex-ai-end -->
-
-## Impeccable usage
-
-Use Impeccable only when the user explicitly requests it or when addressing
-design issues reported by Impeccable detection in GitHub Actions CI.
-Do not invoke the skill, its context loader, design reviews, or local detector
-automatically during routine frontend work. Keep automatic Impeccable hooks
-disabled. CI detection remains enabled.

@@ -113,6 +113,23 @@ test("journal actions and footer retain themed glass instead of primary fills", 
     await expect(
       page.getByRole("button", { name: "Privacy", exact: true }),
     ).toHaveCount(0);
+    const filter = (name: string) =>
+      page.getByRole("button", { name, exact: true });
+    const neutralBorder =
+      mode === "dark" ? "rgb(120, 87, 76)" : "rgb(185, 155, 144)";
+    await expect(filter("All")).toHaveCSS(
+      "background-color",
+      "rgb(207, 23, 67)",
+    );
+    for (const name of ["Period", "Products"]) {
+      await expect(filter(name)).toHaveCSS("border-top-color", neutralBorder);
+    }
+    await filter("Period").click();
+    await expect(filter("Period")).toHaveCSS(
+      "background-color",
+      "rgb(207, 23, 67)",
+    );
+    await expect(filter("All")).toHaveCSS("border-top-color", neutralBorder);
     // Include noninteractive glass layers in hit testing to verify paint order.
     const hitTest = await page.addStyleTag({
       content: '[role="button"] * {pointer-events:auto !important}',
@@ -120,6 +137,10 @@ test("journal actions and footer retain themed glass instead of primary fills", 
     for (const action of [period, product]) {
       const label = action.getByText(/During my period|After a new product/);
       await expect(label).toBeVisible();
+      await expect(action.locator("svg")).toHaveCSS(
+        "stroke",
+        await label.evaluate((text) => getComputedStyle(text).color),
+      );
       expect(
         await label.evaluate((text) => {
           const { x, y, width, height } = text.getBoundingClientRect();

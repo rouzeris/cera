@@ -163,11 +163,15 @@ export default function RoutineScreen() {
                     borderWidth={1.5}
                     justifyContent="center"
                     alignItems="center"
-                    borderColor={colors.tint}
-                    backgroundColor={completed ? colors.tint : "transparent"}
+                    borderColor={completed ? colors.primary : colors.border}
+                    backgroundColor={completed ? colors.primary : "transparent"}
                   >
                     {completed && (
-                      <Check size={14} color={colors.onTint} strokeWidth={3} />
+                      <Check
+                        size={14}
+                        color={colors.onPrimary}
+                        strokeWidth={3}
+                      />
                     )}
                   </YStack>
                 </XStack>
@@ -323,10 +327,10 @@ export default function RoutineScreen() {
               paddingHorizontal={24}
               paddingVertical={12}
               borderRadius={24}
-              backgroundColor={colors.tint}
+              backgroundColor={colors.primary}
               onPress={() => router.push("/(tabs)/shelf")}
             >
-              <Text color={colors.onTint} fontWeight="600" fontSize={16}>
+              <Text color={colors.onPrimary} fontWeight="600" fontSize={16}>
                 {t("routine.goToShelf")}
               </Text>
             </YStack>
