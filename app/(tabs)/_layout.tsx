@@ -4,6 +4,7 @@ import React from "react";
 import { Platform } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { GlassBackdrop } from "@/components/GlassBackdrop";
 import { useTheme } from "@/context/theme";
 import { useIntl } from "@/context/intl";
 
@@ -25,10 +26,10 @@ export default function TabLayout() {
         lazy: Platform.OS !== "ios",
         freezeOnBlur: false,
         sceneStyle: { backgroundColor: colors.background },
+        // Keep the tab bar in normal layout flow to avoid header jumps.
+        tabBarBackground: () => <GlassBackdrop radius={28} />,
         tabBarStyle: {
-          // Keep the bar in normal layout flow and use an opaque surface:
-          // the appearance is stable even with Reduce Transparency enabled.
-          backgroundColor: colors.navSurface,
+          backgroundColor: "transparent",
           borderTopWidth: 1,
           borderTopColor: colors.border + "55",
           borderRadius: 28,

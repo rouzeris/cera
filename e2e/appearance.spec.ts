@@ -87,3 +87,34 @@ test("matches the approved mobile layout with an outlined date and stacked journ
   expect(first.width).toBeCloseTo(second.width, 0);
   expect(first.y + first.height).toBeLessThan(second.y);
 });
+
+test("journal actions and footer retain themed glass instead of primary fills", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 393, height: 852 });
+  await page.goto("/");
+  for (const mode of ["dark", "light"]) {
+    await page.evaluate(
+      (theme) => localStorage.setItem("themeMode", theme),
+      mode,
+    );
+    await page.reload();
+    await page.getByRole("tab", { name: "Journal" }).click();
+    const period = page.getByRole("button", { name: "+ During my period" });
+    const product = page.getByRole("button", { name: "+ After a new product" });
+    for (const action of [period, product]) {
+      await expect(action).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+      await expect(action.getByTestId("cera-glass-blur")).toHaveCSS(
+        "backdrop-filter",
+        /blur\(/,
+      );
+    }
+    await expect(page.getByTestId("cera-glass-blur")).toHaveCount(3);
+    await period.click();
+    await expect(page.getByRole("button", { name: "Save" })).toBeVisible();
+    await page.getByRole("button", { name: "Close" }).click();
+    await product.click();
+    await expect(page.getByRole("button", { name: "Save" })).toBeVisible();
+    await page.getByRole("button", { name: "Close" }).click();
+  }
+});

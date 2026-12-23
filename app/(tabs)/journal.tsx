@@ -27,6 +27,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Text, XStack, YStack } from "tamagui";
+import { GlassBackdrop } from "@/components/GlassBackdrop";
 import { PageTitleBar } from "@/components/PageTitleBar";
 import { TabScreenFrame } from "@/components/TabScreenFrame";
 import { useCosmetics } from "@/context/cosmetics";
@@ -115,12 +116,13 @@ function Control({
           width: "100%",
           paddingHorizontal: 24,
           minHeight: 52,
-          backgroundColor: pressed ? colors.bloom : colors.navSurface,
+          backgroundColor: "transparent",
           borderWidth: 1,
           borderColor: colors.border + "88",
         },
       ]}
     >
+      {ghost && <GlassBackdrop radius={28} />}
       {leadingIcon}
       <Text
         flex={ghost ? 1 : undefined}
