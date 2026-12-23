@@ -43,6 +43,7 @@ export function GlassBackdrop({ radius }: GlassBackdropProps) {
             style={StyleSheet.absoluteFill}
           />
           <View
+            testID="cera-glass-tint"
             style={[
               StyleSheet.absoluteFill,
               { backgroundColor: colors.navSurface + "B8" },

@@ -40,16 +40,20 @@ test.describe("Settings & Preferences", () => {
     page,
   }) => {
     const tabBar = page.getByRole("tablist").locator("..");
+    const tint = tabBar.getByTestId("cera-glass-tint");
     await page.getByText("Dark", { exact: true }).click();
-    await expect(tabBar).toHaveCSS("background-color", "rgb(48, 34, 30)");
+    await expect(tint).toHaveCSS("background-color", "rgba(48, 34, 30, 0.72)");
     const activeTab = page
       .getByRole("tab", { name: "Settings" })
       .getByText("Settings");
     await expect(activeTab).toHaveCSS("color", "rgb(223, 168, 141)");
     await page.reload();
-    await expect(tabBar).toHaveCSS("background-color", "rgb(48, 34, 30)");
+    await expect(tint).toHaveCSS("background-color", "rgba(48, 34, 30, 0.72)");
     await page.getByText("Light", { exact: true }).click();
-    await expect(tabBar).toHaveCSS("background-color", "rgb(241, 229, 223)");
+    await expect(tint).toHaveCSS(
+      "background-color",
+      "rgba(241, 229, 223, 0.72)",
+    );
     await expect(activeTab).toHaveCSS("color", "rgb(112, 66, 56)");
   });
 
