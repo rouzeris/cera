@@ -45,7 +45,7 @@ test.describe("Settings & Preferences", () => {
     const activeTab = page
       .getByRole("tab", { name: "Settings" })
       .getByText("Settings");
-    await expect(activeTab).toHaveCSS("color", "rgb(224, 188, 170)");
+    await expect(activeTab).toHaveCSS("color", "rgb(223, 168, 141)");
     await page.reload();
     await expect(tabBar).toHaveCSS("background-color", "rgb(48, 34, 30)");
     await page.getByText("Light", { exact: true }).click();

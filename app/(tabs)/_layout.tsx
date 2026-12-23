@@ -1,5 +1,5 @@
 import { Tabs } from "expo-router";
-import { Calendar, NotebookPen, SprayCan, Settings } from "lucide-react-native";
+import { House, Notebook, SprayCan, Settings } from "lucide-react-native";
 import React from "react";
 import { Platform } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -18,6 +18,7 @@ export default function TabLayout() {
       detachInactiveScreens={Platform.OS !== "ios"}
       screenOptions={{
         tabBarActiveTintColor: colors.tint,
+        tabBarLabelPosition: "below-icon",
         tabBarInactiveTintColor: colors.tabIconDefault,
         headerShown: false,
         animation: "none",
@@ -38,7 +39,7 @@ export default function TabLayout() {
           shadowOffset: { width: 0, height: -1 },
           shadowOpacity: 0.12,
           shadowRadius: 1,
-          height: 66,
+          height: 72,
           paddingBottom: 8,
           paddingTop: 8,
         },
@@ -60,14 +61,18 @@ export default function TabLayout() {
         name="index"
         options={{
           title: t("tabs.routine"),
-          tabBarIcon: ({ color }) => <Calendar color={color} size={24} />,
+          tabBarIcon: ({ color }) => (
+            <House color={color} size={25} strokeWidth={1.7} />
+          ),
         }}
       />
       <Tabs.Screen
         name="shelf"
         options={{
           title: t("tabs.shelf"),
-          tabBarIcon: ({ color }) => <SprayCan color={color} size={24} />,
+          tabBarIcon: ({ color }) => (
+            <SprayCan color={color} size={25} strokeWidth={1.7} />
+          ),
         }}
       />
       <Tabs.Screen
@@ -75,14 +80,18 @@ export default function TabLayout() {
         options={{
           title: t("journal.tab"),
           sceneStyle: { backgroundColor: colors.journalBackground },
-          tabBarIcon: ({ color }) => <NotebookPen color={color} size={24} />,
+          tabBarIcon: ({ color }) => (
+            <Notebook color={color} size={25} strokeWidth={1.7} />
+          ),
         }}
       />
       <Tabs.Screen
         name="settings"
         options={{
           title: t("tabs.settings"),
-          tabBarIcon: ({ color }) => <Settings color={color} size={24} />,
+          tabBarIcon: ({ color }) => (
+            <Settings color={color} size={25} strokeWidth={1.7} />
+          ),
         }}
       />
     </Tabs>

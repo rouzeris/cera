@@ -49,3 +49,41 @@ test("decorative placeholders never replace product photos in either theme", asy
     ).toBe(samplePhoto);
   }
 });
+
+test("matches the approved mobile layout with an outlined date and stacked journal actions", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 393, height: 852 });
+  await page.clock.setFixedTime(new Date(2026, 11, 22, 12));
+  await page.goto("/");
+  await page.evaluate(() => localStorage.setItem("themeMode", "dark"));
+  await page.reload();
+  await expect(page.getByLabel("cera.", { exact: true })).toBeVisible();
+  const days = page.getByRole("tablist").first().getByRole("tab");
+  await expect(days).toHaveCount(7);
+  const dec22 = page.getByRole("tab", { name: "Tuesday, December 22" });
+  await expect(dec22).toHaveAttribute("aria-selected", "true");
+  await page.getByRole("button", { name: "Previous day" }).click();
+  await expect(
+    page.getByRole("tab", { name: "Monday, December 21" }),
+  ).toHaveAttribute("aria-selected", "true");
+  await page.getByRole("button", { name: "Next day" }).click();
+  await expect(dec22).toHaveAttribute("aria-selected", "true");
+
+  await page.getByRole("tab", { name: "Journal" }).click();
+  const period = page.getByRole("button", {
+    name: "+ During my period",
+    exact: true,
+  });
+  const product = page.getByRole("button", {
+    name: "+ After a new product",
+    exact: true,
+  });
+  await expect(period).toBeInViewport();
+  await expect(product).toBeInViewport();
+  const first = (await period.boundingBox())!;
+  const second = (await product.boundingBox())!;
+  expect(first.x).toBeCloseTo(second.x, 0);
+  expect(first.width).toBeCloseTo(second.width, 0);
+  expect(first.y + first.height).toBeLessThan(second.y);
+});

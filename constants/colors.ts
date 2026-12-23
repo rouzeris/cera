@@ -1,7 +1,7 @@
 const espresso = "#160F0D";
 const milkFoam = "#F3E8E2";
 const roastedCoffee = "#704238";
-const roseCopper = "#E0BCAA";
+const roseCopper = "#DFA88D";
 
 export const Colors = {
   light: {
@@ -23,15 +23,15 @@ export const Colors = {
   },
   dark: {
     text: milkFoam,
-    background: espresso,
-    journalBackground: espresso,
+    background: "#100A08",
+    journalBackground: "#100A08",
     tint: roseCopper,
     onTint: espresso,
-    tabIconDefault: "#C19F93",
+    tabIconDefault: "#E5D5CD",
     tabIconSelected: roseCopper,
     card: "#2A1D19",
     navSurface: "#30221E",
-    bloom: "#2C1A16",
+    bloom: "#291813",
     mutedAccent: "#C89462",
     border: "#78574C",
     error: "#F87171",

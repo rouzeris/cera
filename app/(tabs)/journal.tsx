@@ -2,6 +2,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { format, parseISO, isMatch } from "date-fns";
 import {
   ChevronDown,
+  Droplet,
+  SprayCan,
   ChevronUp,
   Info,
   MoreHorizontal,
@@ -44,7 +46,6 @@ import {
   areaSymptoms,
   type JournalDraft,
   type SkinJournalEntry,
-  type SkinJournalTrack,
   type SkinObservation,
 } from "@/utils/local-data";
 
@@ -68,6 +69,9 @@ function Control({
   disabled = false,
   wide = false,
   children,
+  leadingIcon,
+  displayLabel,
+  outlinePill = false,
 }: {
   label: string;
   onPress: () => void;
@@ -77,6 +81,9 @@ function Control({
   disabled?: boolean;
   wide?: boolean;
   children?: ReactNode;
+  leadingIcon?: ReactNode;
+  displayLabel?: string;
+  outlinePill?: boolean;
 }) {
   const { colors } = useTheme();
   const filled = primary || selected;
@@ -93,25 +100,37 @@ function Control({
         wide && styles.wide,
         {
           minHeight: primary || ghost ? 56 : 44,
-          borderRadius: selected === undefined ? 16 : 18,
+          borderRadius: ghost ? 28 : selected === undefined ? 16 : 22,
           backgroundColor: filled ? colors.tint : colors.card,
           opacity: disabled ? 0.55 : pressed ? 0.8 : 1,
         },
+        outlinePill && {
+          backgroundColor: filled ? colors.tint : "transparent",
+          borderWidth: 1,
+          borderColor: colors.tint + "AA",
+          borderRadius: 22,
+          minHeight: 40,
+        },
         ghost && {
-          backgroundColor: pressed ? colors.bloom : colors.card,
+          width: "100%",
+          paddingHorizontal: 24,
+          minHeight: 52,
+          backgroundColor: pressed ? colors.bloom : colors.navSurface,
           borderWidth: 1,
           borderColor: colors.border + "88",
         },
       ]}
     >
+      {leadingIcon}
       <Text
-        textAlign="center"
-        fontSize={14}
-        lineHeight={19}
-        fontWeight="600"
+        flex={ghost ? 1 : undefined}
+        textAlign={ghost ? "left" : "center"}
+        fontSize={ghost ? 16 : 14}
+        lineHeight={ghost ? 22 : 19}
+        fontWeight={ghost || (outlinePill && !selected) ? "500" : "600"}
         color={ghost ? colors.text : filled ? colors.onTint : colors.text}
       >
-        {label}
+        {displayLabel ?? label}
       </Text>
       {children}
     </Pressable>
@@ -531,12 +550,12 @@ export default function Journal() {
           </Pressable>
         }
       />
-      <YStack paddingHorizontal={16} gap={10} paddingBottom={12}>
+      <YStack paddingHorizontal={22} gap={16} paddingBottom={16}>
         <XStack
           alignItems="center"
           paddingHorizontal={12}
           gap={8}
-          borderRadius={14}
+          borderRadius={24}
           backgroundColor={colors.card}
           borderColor={colors.border + "88"}
           borderWidth={1}
@@ -566,6 +585,7 @@ export default function Journal() {
             <Control
               key={f}
               wide
+              outlinePill
               selected={filter === f}
               label={t(filters[f])}
               onPress={() => setFilter(f)}
@@ -576,7 +596,11 @@ export default function Journal() {
       <FlatList
         ref={list}
         style={{ flex: 1 }}
-        contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 8 }}
+        contentContainerStyle={{
+          paddingHorizontal: 28,
+          paddingTop: 14,
+          paddingBottom: 8,
+        }}
         keyboardShouldPersistTaps="handled"
         data={entries}
         keyExtractor={(e) => e.id}
@@ -595,7 +619,13 @@ export default function Journal() {
         }
         renderItem={({ item, index }) => {
           const { context, product, symptoms } = describe(item);
-          const date = formatDate(parseISO(item.date), "productDate");
+          const parsedDate = parseISO(item.date);
+          const date = formatDate(
+            parsedDate,
+            parsedDate.getFullYear() === new Date().getFullYear()
+              ? "shortDayMonth"
+              : "productDate",
+          );
           return (
             <XStack gap={12}>
               <YStack width={12} alignItems="center">
@@ -625,15 +655,21 @@ export default function Journal() {
                     borderWidth: 2,
                     borderColor: colors.tint,
                     backgroundColor:
-                      item.track === "product"
+                      item.track === "product" ||
+                      (!item.track && !!item.newProduct && !item.period)
                         ? colors.journalBackground
                         : colors.tint,
                   }}
                 />
               </YStack>
-              <YStack flex={1} paddingBottom={18} gap={5}>
+              <YStack flex={1} paddingBottom={24} gap={3}>
                 <XStack alignItems="center">
-                  <Text flex={1} fontSize={14} color={colors.subtext}>
+                  <Text
+                    flex={1}
+                    fontSize={18}
+                    fontWeight="600"
+                    color={colors.text}
+                  >
                     {date}
                   </Text>
                   <Pressable
@@ -645,19 +681,35 @@ export default function Journal() {
                     <MoreHorizontal color={colors.tint} size={22} />
                   </Pressable>
                 </XStack>
-                <Text color={colors.text} fontSize={17} fontWeight="700">
-                  {context}
-                </Text>
-                {!!product && (
-                  <Text color={colors.tint} fontWeight="600" fontSize={16}>
-                    {product}
+                <XStack gap={4} flexWrap="wrap" alignItems="center">
+                  <Text color={colors.subtext} fontSize={15} lineHeight={21}>
+                    {context}
                   </Text>
-                )}
-                {!!symptoms && (
-                  <Text color={colors.text} fontSize={15} lineHeight={21}>
-                    {symptoms}
-                  </Text>
-                )}
+                  {!!product && (
+                    <>
+                      <Text color={colors.subtext}>·</Text>
+                      <Text
+                        color={colors.subtext}
+                        fontSize={15}
+                        lineHeight={21}
+                      >
+                        {product}
+                      </Text>
+                    </>
+                  )}
+                  {!!symptoms && (
+                    <>
+                      <Text color={colors.subtext}>·</Text>
+                      <Text
+                        color={colors.subtext}
+                        fontSize={15}
+                        lineHeight={21}
+                      >
+                        {symptoms}
+                      </Text>
+                    </>
+                  )}
+                </XStack>
                 {!!item.note && (
                   <Text color={colors.subtext} fontSize={15} lineHeight={21}>
                     {item.note}
@@ -672,9 +724,16 @@ export default function Journal() {
         {tracks.map((track) => (
           <Control
             ghost
-            wide
             key={track}
             label={"+ " + t(labels[track])}
+            displayLabel={t(labels[track])}
+            leadingIcon={
+              track === "period" ? (
+                <Droplet size={23} strokeWidth={1.6} color={colors.tint} />
+              ) : (
+                <SprayCan size={23} strokeWidth={1.6} color={colors.tint} />
+              )
+            }
             onPress={() =>
               open({
                 kind: "editor",
@@ -742,10 +801,11 @@ export default function Journal() {
 }
 const styles = StyleSheet.create({
   actions: {
-    flexDirection: "row",
-    gap: 8,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
+    flexDirection: "column",
+    gap: 12,
+    paddingHorizontal: 28,
+    paddingTop: 10,
+    paddingBottom: 24,
     alignItems: "stretch",
   },
   control: {

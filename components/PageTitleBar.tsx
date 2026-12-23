@@ -10,29 +10,37 @@ export function PageTitleBar({ title, rightElement }: Props) {
   const { colors } = useTheme();
 
   return (
-    <XStack
-      alignItems="center"
-      justifyContent="space-between"
-      paddingHorizontal={20}
-      paddingVertical={15}
-      minHeight={70}
-    >
+    <YStack paddingHorizontal={22} paddingTop={12} paddingBottom={18} gap={12}>
+      <XStack alignItems="center" justifyContent="space-between" height={44}>
+        <Text
+          fontSize={26}
+          fontWeight="bold"
+          letterSpacing={-1}
+          color={colors.text}
+          accessibilityLabel="cera."
+        >
+          cera<Text color={colors.tint}>.</Text>
+        </Text>
+        {rightElement && (
+          <YStack
+            width={44}
+            height={44}
+            alignItems="center"
+            justifyContent="center"
+          >
+            {rightElement}
+          </YStack>
+        )}
+      </XStack>
       <Text
-        fontSize={28}
+        fontSize={30}
         fontWeight="bold"
-        letterSpacing={-0.5}
+        lineHeight={36}
+        letterSpacing={-0.7}
         color={colors.text}
       >
         {title}
       </Text>
-      <YStack
-        width={40}
-        height={40}
-        alignItems="center"
-        justifyContent="center"
-      >
-        {rightElement}
-      </YStack>
-    </XStack>
+    </YStack>
   );
 }
