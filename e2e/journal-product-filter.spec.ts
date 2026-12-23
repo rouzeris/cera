@@ -191,7 +191,9 @@ test("disabling timeline persists, keeps product filters and entries, and does n
   await seed(page);
   const button = (name: string) =>
     page.getByRole("button", { name, exact: true });
-  const marker = page.getByTestId("journal-timeline-marker");
+  const marker = page
+    .getByTestId("journal-timeline-marker")
+    .filter({ visible: true });
   const line = page.getByTestId("journal-timeline-line");
   const entries = page.getByRole("button", { name: /Entry options/ });
   await button("Products").click();

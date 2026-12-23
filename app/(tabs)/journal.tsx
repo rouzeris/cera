@@ -784,25 +784,24 @@ export default function Journal() {
                     }}
                   />
                 )}
-                {showMarker && (
-                  <View
-                    testID="journal-timeline-marker"
-                    accessible={false}
-                    style={{
-                      marginTop: 16,
-                      width: 12,
-                      height: 12,
-                      borderRadius: 6,
-                      borderWidth: 2,
-                      borderColor: colors.tint,
-                      backgroundColor:
-                        item.track === "product" ||
-                        (!item.track && !!item.newProduct && !item.period)
-                          ? colors.journalBackground
-                          : colors.tint,
-                    }}
-                  />
-                )}
+                <View
+                  testID="journal-timeline-marker"
+                  accessible={false}
+                  style={{
+                    display: showMarker ? "flex" : "none",
+                    marginTop: 16,
+                    width: 12,
+                    height: 12,
+                    borderRadius: 6,
+                    borderWidth: 2,
+                    borderColor: colors.tint,
+                    backgroundColor:
+                      item.track === "product" ||
+                      (!item.track && !!item.newProduct && !item.period)
+                        ? colors.journalBackground
+                        : colors.tint,
+                  }}
+                />
               </YStack>
               <YStack flex={1} paddingBottom={24} gap={3}>
                 <XStack alignItems="center">
