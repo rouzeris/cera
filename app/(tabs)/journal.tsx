@@ -98,9 +98,9 @@ function Control({
           opacity: disabled ? 0.55 : pressed ? 0.8 : 1,
         },
         ghost && {
-          backgroundColor: pressed ? colors.card : "transparent",
+          backgroundColor: pressed ? colors.bloom : colors.card,
           borderWidth: 1,
-          borderColor: colors.tint,
+          borderColor: colors.border + "88",
         },
       ]}
     >
@@ -109,7 +109,7 @@ function Control({
         fontSize={14}
         lineHeight={19}
         fontWeight="600"
-        color={ghost ? colors.tint : filled ? colors.onTint : colors.text}
+        color={ghost ? colors.text : filled ? colors.onTint : colors.text}
       >
         {label}
       </Text>
@@ -538,7 +538,7 @@ export default function Journal() {
           gap={8}
           borderRadius={14}
           backgroundColor={colors.card}
-          borderColor={colors.border}
+          borderColor={colors.border + "88"}
           borderWidth={1}
         >
           <Search color={colors.subtext} size={19} />

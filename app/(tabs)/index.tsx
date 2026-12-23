@@ -20,6 +20,7 @@ import { useTheme } from "@/context/theme";
 import { useIntl } from "@/context/intl";
 import { PageTitleBar } from "@/components/PageTitleBar";
 import { TabScreenFrame } from "@/components/TabScreenFrame";
+import { ProductThumbnail } from "@/components/ProductThumbnail";
 
 const DAY_ITEM_WIDTH = 50;
 const DAY_ITEM_GAP = 5;
@@ -135,23 +136,22 @@ export default function RoutineScreen() {
               <YStack key={id} marginBottom={isLast ? 0 : 12}>
                 <XStack
                   borderRadius={16}
-                  padding={16}
+                  paddingHorizontal={4}
+                  paddingVertical={10}
+                  gap={12}
                   alignItems="center"
                   justifyContent="space-between"
-                  borderWidth={1}
-                  borderColor="transparent"
-                  backgroundColor={completed ? colors.background : colors.card}
-                  shadowColor="#000"
-                  shadowOffset={{ width: 0, height: 2 }}
-                  shadowOpacity={completed ? 0 : 0.05}
-                  shadowRadius={8}
-                  elevation={completed ? 0 : 2}
                   pressStyle={{ opacity: 0.7 }}
                   onPress={() => handleToggle(id, timeOfDay)}
                   role="checkbox"
                   aria-checked={completed}
                   aria-label={`${product.brand} ${product.name}`}
                 >
+                  <ProductThumbnail
+                    image={product.image}
+                    area={product.area}
+                    size={44}
+                  />
                   <YStack flex={1}>
                     <Text
                       fontSize={12}
