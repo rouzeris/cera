@@ -1,17 +1,19 @@
 const espresso = "#160F0D";
 const milkFoam = "#F3E8E2";
-const roastedCoffee = "#704238";
-const roseCopper = "#DFA88D";
+// Nearest 8-bit sRGB value for the primary token oklch(55% .21 17).
+const primary = "#CF1743";
 
 export const Colors = {
   light: {
     text: espresso,
     background: milkFoam,
     journalBackground: milkFoam,
-    tint: roastedCoffee,
+    primary,
+    onPrimary: "#FFFFFF",
+    tint: "#704238",
     onTint: milkFoam,
-    tabIconDefault: "#71574F",
-    tabIconSelected: roastedCoffee,
+    neutral: "#605B58",
+    tabIconSelected: "#88502D",
     card: "#EDE0DA",
     navSurface: "#F1E5DF",
     bloom: "#F7EFEB",
@@ -25,10 +27,12 @@ export const Colors = {
     text: milkFoam,
     background: "#100A08",
     journalBackground: "#100A08",
-    tint: roseCopper,
+    primary,
+    onPrimary: "#FFFFFF",
+    tint: "#DFA88D",
     onTint: espresso,
-    tabIconDefault: "#E5D5CD",
-    tabIconSelected: roseCopper,
+    neutral: "#D6CFCA",
+    tabIconSelected: "#DDA272",
     card: "#2A1D19",
     navSurface: "#30221E",
     bloom: "#291813",

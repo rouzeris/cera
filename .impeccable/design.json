@@ -4,8 +4,13 @@
   "title": "Design System: Cera",
   "extensions": {
     "colorMeta": {
-      "light-accent": {
+      "primary": {
         "role": "primary",
+        "displayName": "Deep coral",
+        "canonical": "#CF1743"
+      },
+      "light-accent": {
+        "role": "secondary",
         "displayName": "Roasted coffee",
         "canonical": "#704238",
         "tonalRamp": [
@@ -20,8 +25,8 @@
         ]
       },
       "dark-accent": {
-        "role": "primary",
-        "displayName": "Rose copper",
+        "role": "secondary",
+        "displayName": "Copper",
         "canonical": "#DFA88D",
         "tonalRamp": [
           "#100A08",
@@ -119,9 +124,9 @@
     {
       "name": "Save button",
       "kind": "button",
-      "description": "Copper fill for an actual primary action.",
+      "description": "Deep coral for primary actions.",
       "html": "<button class=\"ds-save\">Save</button>",
-      "css": ".ds-save { background:#DFA88D; color:#160F0D; border:0; border-radius:16px; padding:12px 24px; font-size:14px; font-weight:600; } .ds-save:active{opacity:.8} .ds-save:focus-visible{outline:2px solid #DFA88D;outline-offset:3px;}",
+      "css": ".ds-save { background:#CF1743; color:#FFFFFF; border:0; border-radius:999px; padding:12px 24px; font-size:14px; font-weight:600; } .ds-save:active{opacity:.8} .ds-save:focus-visible{outline:2px solid #DFA88D;outline-offset:3px;}",
       "refersTo": "button-primary"
     },
     {
@@ -129,7 +134,7 @@
       "kind": "button",
       "description": "Web representation of the secondary glass action; iOS uses native glass.",
       "html": "<button class=\"ds-glass\">During my period</button>",
-      "css": ".ds-glass{width:100%; min-height:52px; border-radius:28px; border:1px solid #78574C88; background:#30221EB8; backdrop-filter:blur(16px); color:#F3E8E2; font-size:16px; font-weight:500; text-align:left; padding:8px 24px;} .ds-glass:active{opacity:.8} .ds-glass:focus-visible{outline:2px solid #DFA88D;outline-offset:3px;} @media(prefers-reduced-transparency:reduce){.ds-glass{background:#30221E;backdrop-filter:none}}",
+      "css": ".ds-glass{width:100%; min-height:52px; border-radius:28px; border:1px solid #78574C88; background:#30221EB8; backdrop-filter:blur(16px); color:#F3E8E2; font-size:16px; font-weight:500; text-align:left; padding:8px 24px 8px 20px;} .ds-glass:active{opacity:.8} .ds-glass:focus-visible{outline:2px solid #DFA88D;outline-offset:3px;} @media(prefers-reduced-transparency:reduce){.ds-glass{background:#30221E;backdrop-filter:none}}",
       "refersTo": "glass-action"
     },
     {
@@ -150,9 +155,9 @@
     {
       "name": "Bottom navigation",
       "kind": "nav",
-      "description": "Glass background, copper active item, stable navigation layout.",
+      "description": "Glass background, bronze active item, stable navigation layout.",
       "html": "<nav class=\"ds-nav\"><span>Routine</span><span>Shelf</span><span class=\"ds-current\" aria-current=\"page\">Journal</span><span>Settings</span></nav>",
-      "css": ".ds-nav{background:#30221EB8;backdrop-filter:blur(16px);border-radius:28px;display:flex;justify-content:space-around;align-items:center;min-height:72px;color:#E5D5CD;font-size:12px;font-weight:500;box-shadow:0 -1px 1px rgb(0 0 0 / .12)} .ds-current{color:#DFA88D} @media(prefers-reduced-transparency:reduce){.ds-nav{background:#30221E;backdrop-filter:none}}"
+      "css": ".ds-nav{background:#30221EB8;backdrop-filter:blur(16px);border-radius:28px;display:flex;justify-content:space-around;align-items:center;min-height:72px;color:#D6CFCA;font-size:12px;font-weight:500;box-shadow:0 -1px 1px rgb(0 0 0 / .12)} .ds-current{color:#DDA272} @media(prefers-reduced-transparency:reduce){.ds-nav{background:#30221E;backdrop-filter:none}}"
     }
   ],
   "narrative": {
@@ -178,6 +183,7 @@
       "Do use real user photos when present and decorative product-area placeholders otherwise."
     ],
     "donts": [
+      "Never use pink. Reserve deep coral for the wordmark dot, primary actions and selected filters.",
       "Don't use influencer gloss, loud gradients or sterile clinical styling.",
       "Don't add medical claims or imply that a journal observation establishes a cause."
     ]

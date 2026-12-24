@@ -113,9 +113,9 @@ export default function RoutineScreen() {
 
     return (
       <YStack marginBottom={36}>
-        <XStack alignItems="center" marginBottom={12}>
+        <XStack alignItems="center" minHeight={24} marginBottom={16}>
           <YStack marginRight={8}>{icon}</YStack>
-          <Text fontSize={20} fontWeight="600" color={colors.text}>
+          <Text fontSize={17} fontWeight="600" color={colors.text}>
             {title}
           </Text>
         </XStack>
@@ -130,7 +130,7 @@ export default function RoutineScreen() {
               <YStack key={id} marginBottom={isLast ? 0 : 12}>
                 <XStack
                   borderRadius={16}
-                  paddingHorizontal={4}
+                  paddingRight={4}
                   paddingVertical={8}
                   gap={16}
                   alignItems="center"
@@ -163,11 +163,15 @@ export default function RoutineScreen() {
                     borderWidth={1.5}
                     justifyContent="center"
                     alignItems="center"
-                    borderColor={colors.tint}
-                    backgroundColor={completed ? colors.tint : "transparent"}
+                    borderColor={completed ? colors.primary : colors.border}
+                    backgroundColor={completed ? colors.primary : "transparent"}
                   >
                     {completed && (
-                      <Check size={14} color={colors.onTint} strokeWidth={3} />
+                      <Check
+                        size={14}
+                        color={colors.onPrimary}
+                        strokeWidth={3}
+                      />
                     )}
                   </YStack>
                 </XStack>
@@ -183,7 +187,7 @@ export default function RoutineScreen() {
     routineConfig.morning.length === 0 && routineConfig.evening.length === 0;
 
   return (
-    <TabScreenFrame backgroundColor={colors.background}>
+    <TabScreenFrame>
       <PageTitleBar
         title={t("routine.title")}
         rightElement={
@@ -323,10 +327,10 @@ export default function RoutineScreen() {
               paddingHorizontal={24}
               paddingVertical={12}
               borderRadius={24}
-              backgroundColor={colors.tint}
+              backgroundColor={colors.primary}
               onPress={() => router.push("/(tabs)/shelf")}
             >
-              <Text color={colors.onTint} fontWeight="600" fontSize={16}>
+              <Text color={colors.onPrimary} fontWeight="600" fontSize={16}>
                 {t("routine.goToShelf")}
               </Text>
             </YStack>
@@ -335,13 +339,13 @@ export default function RoutineScreen() {
           <>
             {renderRoutineSection(
               t("routine.morning"),
-              <Sun size={24} color={colors.tint} />,
+              <Sun size={20} color={colors.tint} />,
               routineConfig.morning,
               "morning",
             )}
             {renderRoutineSection(
               t("routine.evening"),
-              <Moon size={24} color={colors.tint} />,
+              <Moon size={20} color={colors.tint} />,
               routineConfig.evening,
               "evening",
             )}

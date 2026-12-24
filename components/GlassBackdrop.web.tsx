@@ -26,6 +26,8 @@ export function GlassBackdrop({ radius }: GlassBackdropProps) {
       style={[
         StyleSheet.absoluteFill,
         {
+          // Keep the blur behind unpositioned label text and SVG icons.
+          zIndex: -1,
           borderRadius: radius,
           overflow: "hidden",
           backgroundColor: reduceTransparency

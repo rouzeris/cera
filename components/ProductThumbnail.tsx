@@ -1,5 +1,6 @@
 import { Image } from "expo-image";
 import { View } from "react-native";
+import { useTheme } from "@/context/theme";
 import { productAreaKey, type ProductArea } from "@/utils/product-area";
 
 const placeholders = {
@@ -19,16 +20,36 @@ export function ProductThumbnail({
   area?: ProductArea;
   size?: number;
 }) {
+  const { colors } = useTheme();
+  const illustrationSize = Math.round(size * 0.8);
   return (
     <View
       accessible={false}
       testID={image ? "product-photo" : "product-placeholder"}
-      style={{ width: size, height: size, flexShrink: 0 }}
+      style={[
+        { width: size, height: size, flexShrink: 0 },
+        !image && {
+          alignItems: "center",
+          justifyContent: "center",
+          borderRadius: 12,
+          borderWidth: 1,
+          borderColor: colors.border + "88",
+          backgroundColor: colors.card,
+        },
+      ]}
     >
       <Image
         accessible={false}
         source={image ? { uri: image } : placeholders[productAreaKey(area)]}
-        style={{ width: size, height: size, borderRadius: image ? 14 : 0 }}
+        style={
+          image
+            ? { width: size, height: size, borderRadius: 14 }
+            : {
+                width: illustrationSize,
+                height: illustrationSize,
+                transform: [{ rotate: "-9deg" }],
+              }
+        }
         contentFit={image ? "cover" : "contain"}
       />
     </View>

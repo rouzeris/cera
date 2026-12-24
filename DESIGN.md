@@ -2,6 +2,8 @@
 name: Cera
 description: A warm, quiet skincare companion for daily rituals and private observations.
 colors:
+  primary: "oklch(55% .21 17)"
+  on-primary: "#FFFFFF"
   light-bg: "#F3E8E2"
   light-text: "#160F0D"
   light-subtext: "#654A43"
@@ -51,15 +53,15 @@ spacing:
   lg: "24px"
 components:
   button-primary:
-    backgroundColor: "{colors.dark-accent}"
-    textColor: "{colors.light-text}"
-    rounded: "{rounded.button}"
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.on-primary}"
+    rounded: "{rounded.pill}"
     padding: "12px 24px"
   glass-action:
     backgroundColor: "{colors.dark-glass}"
     textColor: "{colors.dark-text}"
     rounded: "{rounded.glass}"
-    padding: "8px 24px"
+    padding: "8px 24px 8px 20px"
   card-app:
     backgroundColor: "{colors.dark-card}"
     textColor: "{colors.dark-text}"
@@ -75,7 +77,12 @@ Warm, quiet self-care: milk foam and espresso, soft copper accents and restraine
 
 ## Colors and materials
 
-The app's current values live in `constants/colors.ts`. Preserve its warm light/dark palettes, legible text, muted borders and subtle bloom. Copper is the action and focus color; avoid global raspberry fills or heavily saturated surfaces.
+The app's current values live in `constants/colors.ts`. Preserve its warm light/dark palettes, legible text, muted borders and subtle bloom. Use copper for keyboard focus.
+
+**Never use pink.** Cera’s primary color is deep coral, `oklch(55% .21 17)` (sRGB `#CF1743`).
+Use the `primary` token in both themes. Reserve it for the wordmark dot, a primary action
+or a selected filter. Keep inactive borders, journal icons and timeline marks neutral.
+The active tab uses bronze. Inactive tabs use neutral ink.
 
 **The Glass Rule.** Journal's period and new-product actions and the bottom tab bar have transparent glass surfaces, not solid primary fills. `GlassBackdrop` uses Expo Blur on web and Callstack Liquid Glass on supported iOS; an opaque themed fallback protects older platforms and reduced-transparency users.
 
@@ -85,7 +92,7 @@ Keep the existing cera. wordmark and Inter type (with platform-appropriate tab l
 
 ## Components and accessibility
 
-- Filled primary controls: copper/coffee with readable foreground; reserve them for actual primary actions.
+- Use white text on deep coral for primary buttons. Give large landing page buttons a full pill shape.
 - Glass actions: 28px radius, warm toned surfaces; the journal label and icon remain visible. Use a solid fallback without changing geometry.
 - Inputs: restrained themed focus rings that remain visible for keyboard users. No browser-default blue ring.
 - Cards and categories: calm low-emphasis surfaces, 16px buttons, 18px categories, 14px fields as preferred targets; preserve intentional component-specific sizes.

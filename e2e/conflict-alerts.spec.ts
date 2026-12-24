@@ -52,3 +52,20 @@ test("starts with detailed conflict alerts and remembers compact mode", async ({
   await expect(detailed).toBeVisible();
   await expect(compact).toHaveCount(0);
 });
+
+test("a shelf without ingredient conflicts shows products without a status card", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.evaluate(() => localStorage.setItem("app_locale", "pl"));
+  await seedLocalData(page, [
+    { id: "cream", name: "Krem", brand: "Demo" },
+    { id: "shampoo", name: "Szampon", brand: "Demo" },
+  ]);
+  await page.reload();
+  await page.getByRole("tab", { name: "Półka" }).click();
+  await expect(page.getByText("Krem", { exact: true })).toBeVisible();
+  await expect(page.getByText("Szampon", { exact: true })).toBeVisible();
+  await expect(page.getByText("Nie znaleziono konfliktów")).toHaveCount(0);
+  await expect(page.getByText(/Wykryto konflikty składników/)).toHaveCount(0);
+});

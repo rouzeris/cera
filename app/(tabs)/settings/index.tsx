@@ -265,7 +265,7 @@ export default function SettingsScreen() {
   };
 
   return (
-    <TabScreenFrame backgroundColor={colors.background}>
+    <TabScreenFrame>
       <PageTitleBar title={t("tabs.settings")} />
       <ScrollView flex={1}>
         <YStack padding={20} paddingBottom={40}>
@@ -598,6 +598,14 @@ export default function SettingsScreen() {
               backgroundColor={colors.card}
               borderColor={colors.border + "66"}
             >
+              <SettingsRow
+                icon={<Shield size={20} color={colors.text} />}
+                label={t("journal.title")}
+                onPress={() =>
+                  alertMessage(t("journal.info"), t("journal.privacy"))
+                }
+                colors={colors}
+              />
               <SettingsRow
                 icon={<Shield size={20} color={colors.text} />}
                 label={t("settings.privacyPolicy")}

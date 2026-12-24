@@ -27,6 +27,13 @@ test("decorative placeholders never replace product photos in either theme", asy
     await page.getByRole("tab", { name: "Shelf" }).click();
     await expect(page.getByTestId("product-placeholder")).toHaveCount(4);
     await expect(page.getByTestId("product-photo")).toHaveCount(1);
+    const frame = page.getByTestId("product-placeholder").first();
+    await expect(frame).toHaveCSS("border-top-width", "1px");
+    await expect(frame).toHaveCSS("border-radius", "12px");
+    await expect(page.getByTestId("product-photo")).toHaveCSS(
+      "border-top-width",
+      "0px",
+    );
     // Verify that the approved illustrations really load (not initials or
     // broken images), and that the photo has not been replaced by an asset.
     const sources = await page
@@ -58,7 +65,8 @@ test("matches the approved mobile layout with an outlined date and stacked journ
   await page.goto("/");
   await page.evaluate(() => localStorage.setItem("themeMode", "dark"));
   await page.reload();
-  await expect(page.getByLabel("cera.", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "My Routine" })).toBeVisible();
+  await expect(page.getByLabel("cera.", { exact: true })).toHaveCount(0);
   const days = page.getByRole("tablist").first().getByRole("tab");
   await expect(days).toHaveCount(7);
   const dec22 = page.getByRole("tab", { name: "Tuesday, December 22" });
@@ -102,13 +110,51 @@ test("journal actions and footer retain themed glass instead of primary fills", 
     await page.getByRole("tab", { name: "Journal" }).click();
     const period = page.getByRole("button", { name: "+ During my period" });
     const product = page.getByRole("button", { name: "+ After a new product" });
+    await expect(
+      page.getByRole("button", { name: "Privacy", exact: true }),
+    ).toHaveCount(0);
+    const filter = (name: string) =>
+      page.getByRole("button", { name, exact: true });
+    const neutralBorder =
+      mode === "dark" ? "rgb(120, 87, 76)" : "rgb(185, 155, 144)";
+    await expect(filter("All")).toHaveCSS(
+      "background-color",
+      "rgb(207, 23, 67)",
+    );
+    for (const name of ["Period", "Products"]) {
+      await expect(filter(name)).toHaveCSS("border-top-color", neutralBorder);
+    }
+    await filter("Period").click();
+    await expect(filter("Period")).toHaveCSS(
+      "background-color",
+      "rgb(207, 23, 67)",
+    );
+    await expect(filter("All")).toHaveCSS("border-top-color", neutralBorder);
+    // Include noninteractive glass layers in hit testing to verify paint order.
+    const hitTest = await page.addStyleTag({
+      content: '[role="button"] * {pointer-events:auto !important}',
+    });
     for (const action of [period, product]) {
+      const label = action.getByText(/During my period|After a new product/);
+      await expect(label).toBeVisible();
+      await expect(action.locator("svg")).toHaveCSS(
+        "stroke",
+        await label.evaluate((text) => getComputedStyle(text).color),
+      );
+      expect(
+        await label.evaluate((text) => {
+          const { x, y, width, height } = text.getBoundingClientRect();
+          const top = document.elementFromPoint(x + width / 2, y + height / 2);
+          return text.contains(top);
+        }),
+      ).toBe(true);
       await expect(action).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
       await expect(action.getByTestId("cera-glass-blur")).toHaveCSS(
         "backdrop-filter",
         /blur\(/,
       );
     }
+    await hitTest.evaluate((style) => style.remove());
     await expect(page.getByTestId("cera-glass-blur")).toHaveCount(3);
     await period.click();
     await expect(page.getByRole("button", { name: "Save" })).toBeVisible();

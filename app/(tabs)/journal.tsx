@@ -5,7 +5,6 @@ import {
   Droplet,
   SprayCan,
   ChevronUp,
-  Info,
   MoreHorizontal,
   Search,
   X,
@@ -111,20 +110,26 @@ function Control({
         wide && styles.wide,
         {
           minHeight: primary || ghost ? 56 : 44,
-          borderRadius: ghost ? 28 : selected === undefined ? 16 : 22,
-          backgroundColor: filled ? colors.tint : colors.card,
+          borderRadius: ghost
+            ? 28
+            : primary || selected !== undefined
+              ? 22
+              : 16,
+          backgroundColor: filled ? colors.primary : colors.card,
           opacity: disabled ? 0.55 : pressed ? 0.8 : 1,
         },
         outlinePill && {
-          backgroundColor: filled ? colors.tint : "transparent",
+          backgroundColor: filled ? colors.primary : "transparent",
           borderWidth: 1,
-          borderColor: colors.tint + "AA",
+          borderColor: filled ? colors.primary : colors.border,
           borderRadius: 22,
           minHeight: 40,
         },
         ghost && {
+          zIndex: 0,
           width: "100%",
-          paddingHorizontal: 24,
+          paddingLeft: 20,
+          paddingRight: 24,
           minHeight: 52,
           backgroundColor: "transparent",
           borderWidth: 1,
@@ -135,12 +140,13 @@ function Control({
       {ghost && <GlassBackdrop radius={28} />}
       {leadingIcon}
       <Text
+        style={ghost ? styles.actionLabel : undefined}
         flex={ghost ? 1 : undefined}
         textAlign={ghost ? "left" : "center"}
         fontSize={ghost ? 16 : 14}
         lineHeight={ghost ? 22 : 19}
         fontWeight={ghost || (outlinePill && !selected) ? "500" : "600"}
-        color={ghost ? colors.text : filled ? colors.onTint : colors.text}
+        color={ghost ? colors.text : filled ? colors.onPrimary : colors.text}
       >
         {displayLabel ?? label}
       </Text>
@@ -538,8 +544,7 @@ function Editor({
 
 type Panel =
   | { kind: "editor"; entry: JournalDraft }
-  | { kind: "options" | "confirm"; entry: SkinJournalEntry }
-  | { kind: "privacy" };
+  | { kind: "options" | "confirm"; entry: SkinJournalEntry };
 export default function Journal() {
   const { t, formatDate } = useIntl();
   const { colors, showProductTimelines } = useTheme();
@@ -652,20 +657,8 @@ export default function Journal() {
     showsJournalTimeline(entry, filter, showProductTimelines),
   );
   return (
-    <TabScreenFrame backgroundColor={colors.journalBackground}>
-      <PageTitleBar
-        title={t("journal.title")}
-        rightElement={
-          <Pressable
-            style={styles.icon}
-            accessibilityRole="button"
-            accessibilityLabel={t("journal.info")}
-            onPress={() => open({ kind: "privacy" })}
-          >
-            <Info size={22} color={colors.tint} />
-          </Pressable>
-        }
-      />
+    <TabScreenFrame>
+      <PageTitleBar title={t("journal.title")} />
       <YStack paddingHorizontal={22} gap={16} paddingBottom={16}>
         <XStack
           testID="journal-search-shell"
@@ -794,12 +787,12 @@ export default function Journal() {
                     height: 12,
                     borderRadius: 6,
                     borderWidth: 2,
-                    borderColor: colors.tint,
+                    borderColor: colors.neutral,
                     backgroundColor:
                       item.track === "product" ||
                       (!item.track && !!item.newProduct && !item.period)
                         ? colors.journalBackground
-                        : colors.tint,
+                        : colors.neutral,
                   }}
                 />
               </YStack>
@@ -819,7 +812,7 @@ export default function Journal() {
                     accessibilityLabel={t("journal.menu") + " · " + date}
                     onPress={() => open({ kind: "options", entry: item })}
                   >
-                    <MoreHorizontal color={colors.tint} size={22} />
+                    <MoreHorizontal color={colors.neutral} size={22} />
                   </Pressable>
                 </XStack>
                 <XStack gap={4} flexWrap="wrap" alignItems="center">
@@ -869,11 +862,17 @@ export default function Journal() {
             label={"+ " + t(labels[track])}
             displayLabel={t(labels[track])}
             leadingIcon={
-              track === "period" ? (
-                <Droplet size={23} strokeWidth={1.6} color={colors.tint} />
-              ) : (
-                <SprayCan size={23} strokeWidth={1.6} color={colors.tint} />
-              )
+              <View
+                style={
+                  track === "period" ? styles.dropIcon : styles.productIcon
+                }
+              >
+                {track === "period" ? (
+                  <Droplet size={23} strokeWidth={1.6} color={colors.text} />
+                ) : (
+                  <SprayCan size={23} strokeWidth={1.6} color={colors.text} />
+                )}
+              </View>
             }
             onPress={() =>
               open({
@@ -900,13 +899,6 @@ export default function Journal() {
           pending={change.isPending}
           error={change.isError}
         />
-      )}
-      {panel?.kind === "privacy" && (
-        <Sheet title={t("journal.info")} close={close}>
-          <Text color={colors.text} lineHeight={22}>
-            {t("journal.privacy")}
-          </Text>
-        </Sheet>
       )}
       {panel?.kind === "options" && (
         <Sheet title={t("journal.menu")} close={close}>
@@ -980,6 +972,10 @@ export default function Journal() {
   );
 }
 const styles = StyleSheet.create({
+  // The strokes sit below center. The spray can also carries weight on its right.
+  dropIcon: { transform: [{ translateY: -2 }] },
+  productIcon: { transform: [{ translateX: -4 }, { translateY: -2 }] },
+  actionLabel: { transform: [{ translateY: -1 }] },
   actions: {
     flexDirection: "column",
     gap: 12,
