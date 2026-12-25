@@ -1,0 +1,439 @@
+---
+import Base from "../layouts/Base.astro";
+import Footer from "./Footer.astro";
+import LangSelect from "./LangSelect.astro";
+import { localePath, t, type Locale } from "../i18n/ui";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const tr = t(locale);
+const copy = {
+  pl: {
+    title: "System projektowy",
+    references: "Inspiracje",
+    intro:
+      "Cera pomaga obserwować skórę bez pośpiechu. Ciepłe, spokojne powierzchnie, czytelna typografia i dyskretne akcenty tworzą wspólny język aplikacji i strony.",
+    foundations: "Podstawy",
+    colors: "Kolory",
+    typography: "Typografia",
+    spacing: "Odstępy i narożniki",
+    components: "Komponenty",
+    materials: "Materiały",
+    accessibility: "Dostępność",
+    light: "Jasny · Latte",
+    dark: "Ciemny · Espresso",
+    colorsBody:
+      "Tło ma zostać spokojne. Miedź wskazuje działanie i stan aktywny; tekst pozostaje czytelny.",
+    typeBody:
+      "Inter pozostaje wspólnym krojem dla marki, aplikacji i strony. Wyraźna hierarchia, bez dodatkowych fontów.",
+    spaceBody:
+      "Odstępy: 4, 8, 12, 16, 24 i 32 px. Delikatne narożniki, bez nadmiernych ramek.",
+    primary: "Zapisz",
+    disabled: "Niedostępny",
+    period: "Podczas okresu",
+    product: "Po nowym kosmetyku",
+    input: "Nazwa kosmetyku",
+    example: "Serum nawilżające",
+    selected: "Rano",
+    unselected: "Wieczór",
+    componentsBody:
+      "Pełny kolor akcentu oznacza główne działanie, np. zapis. Dwa równorzędne wejścia do dziennika pozostają szklane, nie konkurują ze sobą.",
+    demo: "Przykłady interakcji. Dane nie są zapisywane.",
+    materialsBody:
+      "Na webie: półprzezroczysta powierzchnia i subtelne rozmycie tła. Na iOS 26+: natywne Liquid Glass od Callstack. Gdy przezroczystość jest ograniczona lub efekt niedostępny, używamy pełnej powierzchni. Bez szklanych kart na każdym wpisie osi czasu.",
+    accessibilityBody:
+      "Kontrast tekstu do tła co najmniej 4,5:1 dla zwykłego tekstu. Widoczny stan fokusu, możliwość obsługi klawiaturą i cele dotykowe co najmniej 44 × 44. Stan nie jest komunikowany wyłącznie kolorem. Szanujemy ograniczenie ruchu i przezroczystości.",
+    material: "Szkło",
+    fallback: "Pełna powierzchnia",
+    field: "Pole",
+    button: "Przycisk",
+    category: "Kategoria",
+    glass: "Szkło / nawigacja",
+  },
+  en: {
+    title: "Design system",
+    references: "References",
+    intro:
+      "Cera makes space for a calmer skincare routine. Warm, quiet surfaces, readable type and restrained accents connect the app and the website.",
+    foundations: "Foundations",
+    colors: "Colors",
+    typography: "Typography",
+    spacing: "Spacing and radii",
+    components: "Components",
+    materials: "Materials",
+    accessibility: "Accessibility",
+    light: "Light · Latte",
+    dark: "Dark · Espresso",
+    colorsBody:
+      "Let the background stay quiet. Copper marks actions and active states; keep text readable.",
+    typeBody:
+      "Inter remains the shared typeface for the brand, app and website. Clear hierarchy, no additional fonts.",
+    spaceBody:
+      "Spacing: 4, 8, 12, 16, 24 and 32 px. Soft corners, without unnecessary outlines.",
+    primary: "Save",
+    disabled: "Disabled",
+    period: "During my period",
+    product: "After a new product",
+    input: "Product name",
+    example: "Hydrating serum",
+    selected: "Morning",
+    unselected: "Evening",
+    componentsBody:
+      "A filled accent indicates a primary action such as saving. The two equally important journal entry points use glass instead of competing filled buttons.",
+    demo: "Interaction examples only. No data is saved.",
+    materialsBody:
+      "On the web, use a translucent surface and restrained backdrop blur. On iOS 26+, use Callstack’s native Liquid Glass. Use a solid surface when transparency is reduced or unavailable. Keep timeline entries flat instead of putting glass on every row.",
+    accessibilityBody:
+      "Maintain at least 4.5:1 contrast for normal text. Provide visible focus, keyboard interaction and touch targets of at least 44 × 44. Never communicate state by color alone. Respect reduced motion and transparency.",
+    material: "Glass",
+    fallback: "Solid fallback",
+    field: "Field",
+    button: "Button",
+    category: "Category",
+    glass: "Glass / navigation",
+  },
+  ua: {
+    title: "Дизайн-система",
+    references: "Джерела натхнення",
+    intro:
+      "Cera допомагає спостерігати за шкірою без поспіху. Теплі, спокійні поверхні, читабельна типографіка й делікатні акценти об’єднують застосунок і сайт.",
+    foundations: "Основи",
+    colors: "Кольори",
+    typography: "Типографіка",
+    spacing: "Відступи й кути",
+    components: "Компоненти",
+    materials: "Матеріали",
+    accessibility: "Доступність",
+    light: "Світла · Latte",
+    dark: "Темна · Espresso",
+    colorsBody:
+      "Тло залишається спокійним. Мідний акцент позначає дії та активні стани; текст має бути читабельним.",
+    typeBody:
+      "Inter залишається єдиним шрифтом бренду, застосунку й сайту. Виразна ієрархія без додаткових шрифтів.",
+    spaceBody:
+      "Відступи: 4, 8, 12, 16, 24 і 32 px. М’які кути без зайвих рамок.",
+    primary: "Зберегти",
+    disabled: "Недоступно",
+    period: "Під час менструації",
+    product: "Після нового засобу",
+    input: "Назва засобу",
+    example: "Зволожувальна сироватка",
+    selected: "Вранці",
+    unselected: "Ввечері",
+    componentsBody:
+      "Суцільний колір акценту означає головну дію, наприклад збереження. Дві рівнозначні дії в щоденнику залишаються скляними, а не конкурують між собою.",
+    demo: "Приклади взаємодії. Дані не зберігаються.",
+    materialsBody:
+      "У вебверсії використовуємо напівпрозору поверхню й делікатне розмиття тла. На iOS 26+ — нативне Liquid Glass від Callstack. Якщо прозорість зменшено або ефект недоступний, використовуємо суцільну поверхню. Записи в хронології залишаються без скляних карток.",
+    accessibilityBody:
+      "Контраст звичайного тексту до тла щонайменше 4,5:1. Видимий фокус, керування клавіатурою та зони дотику щонайменше 44 × 44. Не передаємо стан лише кольором. Враховуємо зменшення руху й прозорості.",
+    material: "Скло",
+    fallback: "Суцільна поверхня",
+    field: "Поле",
+    button: "Кнопка",
+    category: "Категорія",
+    glass: "Скло / навігація",
+  },
+}[locale];
+
+// CSS variables render the actual landing tokens, so changes remain visible.
+const palette = [
+  { role: "Background", token: "bg", day: "#F3E8E2", night: "#100A08" },
+  { role: "Bloom", token: "bloom", day: "#F7EFEB", night: "#291813" },
+  { role: "Card", token: "surface", day: "#EDE0DA", night: "#2A1D19" },
+  { role: "Glass surface", token: "nav", day: "#F1E5DF", night: "#30221E" },
+  { role: "Text", token: "ink", day: "#160F0D", night: "#F3E8E2" },
+  { role: "Subtext", token: "subtle", day: "#654A43", night: "#CDB1A5" },
+  { role: "Accent / focus", token: "accent", day: "#704238", night: "#DFA88D" },
+  { role: "Icon", token: "icon", day: "#71574F", night: "#E5D5CD" },
+  { role: "Border", token: "line", day: "#B99B90", night: "#78574C" },
+];
+const sections = [
+  ["colors", copy.colors],
+  ["typography", copy.typography],
+  ["spacing", copy.spacing],
+  ["components", copy.components],
+  ["materials", copy.materials],
+  ["accessibility", copy.accessibility],
+];
+const radii = [
+  ["field", copy.field, 14],
+  ["button", copy.button, 16],
+  ["category", copy.category, 18],
+  ["glass", copy.glass, 28],
+];
+---
+
+<Base
+  locale={locale}
+  title={`${copy.title} — Cera`}
+  description={copy.intro}
+  path="/design"
+>
+  <a
+    href="#main"
+    class="absolute -left-[9999px] z-[100] bg-day-ink px-6 py-3 text-day-bg focus:top-0 focus:left-0"
+    >{tr("a11y.skip")}</a
+  >
+  <header class="border-b border-day-line/50">
+    <div
+      class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-gutter py-6"
+    >
+      <a
+        href={localePath(locale)}
+        class="text-xl font-bold tracking-tight no-underline"
+        >cera<span class="text-day-accent">.</span></a
+      >
+      <span class="mr-auto text-sm text-day-subtle">{copy.title}</span>
+      <LangSelect locale={locale} path="/design" />
+    </div>
+  </header>
+  <div
+    class="mx-auto grid max-w-7xl gap-10 px-gutter py-10 lg:grid-cols-[12rem_minmax(0,1fr)] lg:py-16"
+  >
+    <aside class="lg:sticky lg:top-8 lg:self-start">
+      <nav
+        aria-label={copy.title}
+        class="flex flex-wrap gap-x-4 gap-y-2 text-sm lg:flex-col lg:gap-3"
+      >
+        <p class="w-full font-semibold text-day-ink">{copy.foundations}</p>
+        {
+          sections.map(([id, label]) => (
+            <a
+              href={`#${id}`}
+              class="text-day-subtle no-underline hover:text-day-accent"
+            >
+              {label}
+            </a>
+          ))
+        }
+      </nav>
+    </aside>
+    <main id="main" class="min-w-0 max-w-4xl">
+      <div class="pb-12">
+        <p
+          class="mb-3 text-xs font-semibold tracking-widest text-day-accent uppercase"
+        >
+          Cera / UI
+        </p>
+        <h1 class="text-display">{copy.title}</h1>
+        <p class="mt-5 max-w-[55ch] text-lead text-day-subtle">{copy.intro}</p>
+      </div>
+      <section id="colors" class="design-section">
+        <h2>{copy.colors}</h2><p>{copy.colorsBody}</p>
+        <div class="grid gap-4 sm:grid-cols-2">
+          {
+            (["day", "night"] as const).map((tone) => (
+              <div
+                data-tone={tone}
+                class:list={[
+                  "rounded-cera-glass p-4 sm:p-5",
+                  tone === "day"
+                    ? "bg-day-bloom text-day-ink"
+                    : "bg-night-bg text-night-ink",
+                ]}
+              >
+                <h3 class="mb-4 font-semibold">
+                  {tone === "day" ? copy.light : copy.dark}
+                </h3>
+                <dl class="grid grid-cols-2 gap-3 [@media(min-width:1200px)]:grid-cols-3">
+                  {palette.map(({ role, token, day, night }) => (
+                    <div class="min-w-0">
+                      <div
+                        class="h-14 rounded-lg border border-current/10"
+                        style={`background:var(--color-${tone}-${token})`}
+                        aria-hidden="true"
+                      />
+                      <dt class="mt-1 text-[13px] leading-snug">{role}</dt>
+                      <dd
+                        class="text-[11px] leading-snug tabular-nums"
+                        style="color:var(--cera-subtle)"
+                      >
+                        {tone === "day" ? day : night}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+      <section id="typography" class="design-section">
+        <h2>{copy.typography}</h2><p>{copy.typeBody}</p>
+        <div class="rounded-cera-glass bg-day-bloom p-5 sm:p-8">
+          <div class="text-display">{tr("hero.h1")}</div>
+          <div class="mt-6 text-h2">{tr("how.title")}</div>
+          <p class="mt-4 text-lead text-day-subtle">{tr("hero.sub")}</p>
+          <p class="mt-5 text-sm text-day-subtle">
+            Inter Variable · Display / 680 · H2 / 640 · Body / 420
+          </p>
+        </div>
+      </section>
+      <section id="spacing" class="design-section">
+        <h2>{copy.spacing}</h2><p>{copy.spaceBody}</p>
+        <div
+          class="flex flex-wrap items-end gap-6 rounded-cera-glass bg-day-bloom p-5"
+        >
+          {
+            radii.map(([token, label, px]) => (
+              <div>
+                <div
+                  class="size-16 border border-day-line bg-day-surface"
+                  style={`border-radius:var(--radius-cera-${token})`}
+                />
+                <>
+                  <p class="mt-2 text-sm font-medium">{label}</p>
+                  <p class="text-xs text-day-subtle">{px} px</p>
+                </>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+      <section id="components" class="design-section">
+        <h2>{copy.components}</h2><p>{copy.componentsBody}</p>
+        <p class="text-sm">{copy.demo}</p>
+        <div class="grid gap-4 sm:grid-cols-2">
+          {
+            (["day", "night"] as const).map((tone) => (
+              <div
+                data-tone={tone}
+                class:list={[
+                  "rounded-cera-glass p-4 sm:p-5",
+                  tone === "day"
+                    ? "bg-day-bloom"
+                    : "bg-[linear-gradient(145deg,var(--color-night-bg),var(--color-night-bloom))] text-night-ink",
+                ]}
+              >
+                <h3 class="text-sm font-semibold">
+                  {tone === "day" ? copy.light : copy.dark}
+                </h3>
+                <div class="my-4 flex flex-wrap gap-2">
+                  <button class="cera-primary px-5 py-2" type="button">
+                    {copy.primary}
+                  </button>
+                  <button class="cera-primary px-5 py-2" type="button" disabled>
+                    {copy.disabled}
+                  </button>
+                </div>
+                <label class="block text-sm" for={`demo-${tone}`}>
+                  {copy.input}
+                </label>
+                <input
+                  id={`demo-${tone}`}
+                  class="cera-field mt-1 w-full border border-current/20 px-3 py-2"
+                  placeholder={copy.example}
+                />
+                <div class="mt-4 flex flex-wrap gap-2">
+                  <label class="flex min-h-11 cursor-pointer items-center gap-2 rounded-cera-category border border-current/20 px-3 py-1">
+                    <input
+                      name={`category-${tone}`}
+                      type="radio"
+                      checked
+                      class="accent-[var(--cera-accent)]"
+                    />
+                    {copy.selected}
+                  </label>
+                  <label class="flex min-h-11 cursor-pointer items-center gap-2 rounded-cera-category border border-current/20 px-3 py-1">
+                    <input
+                      name={`category-${tone}`}
+                      type="radio"
+                      class="accent-[var(--cera-accent)]"
+                    />
+                    {copy.unselected}
+                  </label>
+                </div>
+                <div class="mt-5 grid gap-2">
+                  {[copy.period, copy.product].map((label, index) => (
+                    <details class="cera-glass">
+                      <summary class="flex min-h-12 cursor-pointer list-none items-center gap-3 rounded-cera-glass px-4 py-2 [&::-webkit-details-marker]:hidden">
+                        <svg
+                          aria-hidden="true"
+                          width="18"
+                          height="18"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="var(--cera-accent)"
+                          stroke-width="1.7"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        >
+                          <path
+                            d={
+                              index === 0
+                                ? "M12 3C10 7 6 11 6 15a6 6 0 0 0 12 0c0-4-4-8-6-12Z"
+                                : "M9 3h6v4H9zM8 7h8v3l3 3v8H5v-8l3-3Z"
+                            }
+                          />
+                        </svg>
+                        {label}
+                        <span aria-hidden="true" class="ml-auto">
+                          +
+                        </span>
+                      </summary>
+                      <p
+                        class="px-4 pb-3 text-sm"
+                        style="color:var(--cera-subtle)"
+                      >
+                        {copy.demo}
+                      </p>
+                    </details>
+                  ))}
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+      <section id="materials" class="design-section">
+        <h2>{copy.materials}</h2><p>{copy.materialsBody}</p>
+        <div
+          data-tone="night"
+          class="grid gap-3 rounded-cera-glass bg-[radial-gradient(ellipse_at_25%_30%,var(--color-night-bloom),var(--color-night-bg)_70%)] p-5 text-night-ink sm:grid-cols-2"
+        >
+          <div class="cera-glass px-5 py-8 text-center">{copy.material}</div>
+          <div class="rounded-cera-glass bg-night-nav px-5 py-8 text-center">
+            {copy.fallback}
+          </div>
+        </div>
+      </section>
+      <section id="accessibility" class="design-section">
+        <h2>{copy.accessibility}</h2><p>{copy.accessibilityBody}</p>
+        <p class="text-sm">
+          {copy.references}: <a
+            href="https://vercel.com/geist/introduction"
+            class="underline">Geist</a
+          > · <a href="https://kumo-ui.com/" class="underline">Kumo</a> · <a
+            href="https://github.com/callstack/liquid-glass"
+            class="underline">Liquid Glass</a
+          >
+        </p>
+      </section>
+    </main>
+  </div>
+  <Footer locale={locale} path="/design" />
+</Base>
+
+<style>
+  .design-section {
+    scroll-margin-top: 2rem;
+    padding-block: 2rem;
+    border-top: 1px solid
+      color-mix(in srgb, var(--color-day-line), transparent 60%);
+  }
+  .design-section h2 {
+    font-size: 1.65rem;
+    font-weight: 640;
+    margin-bottom: 0.7rem;
+    letter-spacing: -0.02em;
+  }
+  .design-section > p {
+    color: var(--color-day-subtle);
+    max-width: 62ch;
+    margin-bottom: 1.25rem;
+  }
+</style>

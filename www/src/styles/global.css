@@ -16,32 +16,44 @@
   font-display: swap;
 }
 
-@theme {
+@theme static {
   --font-sans: "InterVariable", "Inter-Fallback", system-ui, sans-serif;
 
-  --color-day-bg: oklch(0.976 0.006 17);
-  --color-day-surface: oklch(0.995 0.003 17);
-  --color-day-ink: oklch(0.28 0.022 20);
-  --color-day-subtle: oklch(0.47 0.03 20);
-  --color-day-line: oklch(0.89 0.012 17);
-  --color-day-accent: oklch(0.55 0.21 17);
-  --color-day-accent-hover: oklch(0.5 0.2 17);
+  /* Cera app palette: milk foam and espresso, with copper accents. */
+  --color-day-bg: #f3e8e2;
+  --color-day-surface: #ede0da;
+  --color-day-nav: #f1e5df;
+  --color-day-bloom: #f7efeb;
+  --color-day-ink: #160f0d;
+  --color-day-subtle: #654a43;
+  --color-day-line: #b99b90;
+  --color-day-accent: #704238;
+  --color-day-accent-hover: #5b332b;
+  --color-day-icon: #71574f;
 
-  --color-dusk-bg: oklch(0.36 0.075 345);
-  --color-dusk-surface: oklch(0.44 0.085 350);
-  --color-dusk-ink: oklch(0.96 0.01 340);
-  --color-dusk-subtle: oklch(0.84 0.045 340);
-  --color-dusk-line: oklch(0.48 0.07 345);
+  --color-dusk-bg: #291813;
+  --color-dusk-surface: #2a1d19;
+  --color-dusk-ink: #f3e8e2;
+  --color-dusk-subtle: #cdb1a5;
+  --color-dusk-line: #78574c;
 
-  --color-night-bg: oklch(0.2 0.042 4);
-  --color-night-surface: oklch(0.255 0.05 4);
-  --color-night-ink: oklch(0.945 0.014 10);
-  --color-night-subtle: oklch(0.76 0.05 10);
-  --color-night-line: oklch(0.33 0.05 4);
-  --color-night-accent: oklch(0.72 0.14 14);
+  --color-night-bg: #100a08;
+  --color-night-surface: #2a1d19;
+  --color-night-nav: #30221e;
+  --color-night-bloom: #291813;
+  --color-night-ink: #f3e8e2;
+  --color-night-subtle: #cdb1a5;
+  --color-night-line: #78574c;
+  --color-night-accent: #dfa88d;
+  --color-night-icon: #e5d5cd;
 
-  --color-day-link: oklch(0.52 0.16 258);
-  --color-night-link: oklch(0.74 0.11 258);
+  --color-day-link: #704238;
+  --color-night-link: #dfa88d;
+
+  --radius-cera-field: 14px;
+  --radius-cera-button: 16px;
+  --radius-cera-category: 18px;
+  --radius-cera-glass: 28px;
 
   --text-display: clamp(2.625rem, 5vw + 1rem, 5rem);
   --text-display--line-height: 1.05;
@@ -98,11 +110,11 @@
   }
 
   ::selection {
-    background: oklch(0.52 0.16 258 / 0.22);
+    background: color-mix(in srgb, var(--cera-accent), transparent 75%);
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-day-accent);
+    outline: 2px solid var(--cera-accent);
     outline-offset: 3px;
     border-radius: 2px;
   }
@@ -128,9 +140,89 @@
     *::before,
     *::after {
       animation-duration: 0.01ms !important;
+      animation-delay: 0ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
     }
+  }
+}
+
+/* Shared component tokens for the landing page and the design reference. */
+:root,
+[data-tone="day"] {
+  --cera-surface: var(--color-day-nav);
+  --cera-ink: var(--color-day-ink);
+  --cera-subtle: var(--color-day-subtle);
+  --cera-border: var(--color-day-line);
+  --cera-accent: var(--color-day-accent);
+  --cera-on-accent: var(--color-day-bg);
+}
+
+[data-tone="night"] {
+  --cera-surface: var(--color-night-nav);
+  --cera-ink: var(--color-night-ink);
+  --cera-subtle: var(--color-night-subtle);
+  --cera-border: var(--color-night-line);
+  --cera-accent: var(--color-night-accent);
+  --cera-on-accent: var(--color-day-ink);
+}
+
+@layer components {
+  .cera-glass {
+    background: var(--cera-surface);
+    color: var(--cera-ink);
+    border: 1px solid color-mix(in srgb, var(--cera-border), transparent 54%);
+    border-radius: var(--radius-cera-glass);
+    box-shadow: 0 -1px 2px rgb(22 15 13 / 5%);
+  }
+
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .cera-glass {
+      background: color-mix(in srgb, var(--cera-surface) 72%, transparent);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .cera-glass {
+      background: var(--cera-surface);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
+  .cera-primary {
+    min-height: 44px;
+    border-radius: var(--radius-cera-button);
+    background: var(--cera-accent);
+    color: var(--cera-on-accent);
+    font-weight: 600;
+    transition: background-color 150ms var(--ease-out-quint);
+  }
+
+  .cera-primary:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--cera-accent), var(--cera-ink) 8%);
+  }
+
+  .cera-primary:active:not(:disabled) {
+    background: color-mix(in srgb, var(--cera-accent), var(--cera-ink) 15%);
+  }
+
+  .cera-primary:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  .cera-field {
+    min-height: 44px;
+    border-radius: var(--radius-cera-field);
+    color: var(--cera-ink);
+  }
+
+  .cera-field::placeholder {
+    color: var(--cera-subtle);
+    opacity: 1;
   }
 }
 

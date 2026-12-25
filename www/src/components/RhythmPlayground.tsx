@@ -149,11 +149,11 @@ export default function RhythmPlayground({ labels }: Props) {
             exit={{ opacity: 0, scale: 0.97 }}
             transition={{ type: "spring", stiffness: 420, damping: 34 }}
             style={{ x: springX, y: springY }}
-            className="pointer-events-none absolute top-0 left-0 z-10 w-64 -translate-y-full rounded-xl bg-day-surface p-4 text-sm text-day-ink ring-1 ring-black/5 shadow-[0_4px_12px_-4px_oklch(0_0_0/0.35)]"
+            className="pointer-events-none absolute top-0 left-0 z-10 w-64 -translate-y-full cera-glass p-4 text-sm shadow-lg"
             role="region"
             aria-label={`${labels.day} ${openDay + 1}`}
           >
-            <p className="text-xs font-semibold tracking-[0.06em] text-day-subtle uppercase">
+            <p className="text-xs font-semibold tracking-[0.06em] text-dusk-subtle uppercase">
               {labels.day} {openDay + 1}
             </p>
             <div className="mt-3 grid gap-2.5">
@@ -166,7 +166,7 @@ export default function RhythmPlayground({ labels }: Props) {
                   stroke="currentColor"
                   strokeWidth="2"
                   strokeLinecap="round"
-                  className="mt-0.5 shrink-0 text-[oklch(0.68_0.13_70)]"
+                  className="mt-0.5 shrink-0 text-night-accent"
                   aria-hidden="true"
                 >
                   <circle cx="12" cy="12" r="4" />
@@ -194,7 +194,7 @@ export default function RhythmPlayground({ labels }: Props) {
                   strokeWidth="2"
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  className="mt-0.5 shrink-0 text-[oklch(0.5_0.09_330)]"
+                  className="mt-0.5 shrink-0 text-night-icon"
                   aria-hidden="true"
                 >
                   <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
@@ -285,7 +285,7 @@ export default function RhythmPlayground({ labels }: Props) {
                       transitionDelay: `${dist <= 3 ? dist * 28 : 0}ms`,
                       boxShadow:
                         on && boost > 0
-                          ? `0 0 ${10 * boost}px oklch(0.72 0.14 14 / ${0.5 * boost})`
+                          ? `0 0 ${10 * boost}px rgb(223 168 141 / ${0.35 * boost})`
                           : "none",
                     }}
                   />
