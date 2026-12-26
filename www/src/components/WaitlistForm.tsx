@@ -109,7 +109,7 @@ export default function WaitlistForm({
       }}
       noValidate
     >
-      <div className="flex gap-2 rounded-full bg-day-surface p-2 shadow-[inset_1px_1px_4px_oklch(0.82_0.028_20/0.3),inset_-1px_-1px_4px_oklch(1_0_0/0.6),0_0_0_1px_oklch(0.28_0.022_20/0.1)] focus-within:outline focus-within:outline-offset-2 focus-within:outline-day-ink/30 max-[480px]:flex-col max-[480px]:rounded-[1.4rem]">
+      <div className="cera-glass flex gap-2 p-2 focus-within:ring-2 focus-within:ring-[var(--cera-accent)]/70 max-[480px]:flex-col">
         <label className="sr-only" htmlFor={inputId}>
           {labels.label}
         </label>
@@ -128,12 +128,12 @@ export default function WaitlistForm({
           aria-invalid={status === "invalid" || undefined}
           aria-describedby={showError ? `${inputId}-msg` : undefined}
           disabled={status === "sending"}
-          className="min-w-0 flex-1 bg-transparent px-4 py-3 text-day-ink outline-none placeholder:text-day-subtle"
+          className="cera-field min-w-0 flex-1 bg-transparent px-4 py-3 focus-visible:outline-none"
         />
         <button
           type="submit"
           disabled={status === "sending"}
-          className="cursor-pointer rounded-full bg-day-accent bg-[linear-gradient(180deg,oklch(1_0_0/0.14),oklch(1_0_0/0)_60%)] px-6 py-3 font-semibold whitespace-nowrap text-[oklch(0.99_0.005_17)] shadow-[inset_0_1px_0_oklch(1_0_0/0.25),inset_0_-1px_0_oklch(0.42_0.18_17/0.5),0_1px_0_oklch(0.42_0.17_17/0.9),0_3px_7px_-3px_oklch(0.3_0.12_17/0.3)] transition-[translate,box-shadow] duration-150 ease-out-quint hover:translate-y-[1px] hover:shadow-[inset_0_1px_0_oklch(1_0_0/0.25),inset_0_-1px_0_oklch(0.42_0.18_17/0.5),0_0_0_oklch(0.42_0.17_17/0.9),0_2px_5px_-2px_oklch(0.3_0.12_17/0.25)] active:translate-y-[2px] active:shadow-[inset_0_1px_3px_oklch(0.35_0.15_17/0.45),0_0_0_oklch(0.42_0.17_17/0.9)] disabled:cursor-wait disabled:opacity-70 max-[480px]:py-4"
+          className="cera-primary cursor-pointer px-6 py-3 whitespace-nowrap max-[480px]:py-4"
         >
           {status === "sending" ? labels.sending : labels.cta}
         </button>
