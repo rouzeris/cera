@@ -71,6 +71,44 @@ test.describe("Settings & Preferences", () => {
     await expect.poll(() => iconColor("Shelf")).toBe("rgb(96, 91, 88)");
   });
 
+  test("settings inherits the themed tab gradient and subtle selected rows", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 393, height: 852 });
+    const heading = page.getByRole("heading", { name: "Settings" });
+    for (const [label, expectedGradient, selectedSurface] of [
+      ["Dark", "rgb(16, 10, 8)", "rgb(48, 34, 30)"],
+      ["Light", "rgb(243, 232, 226)", "rgb(241, 229, 223)"],
+    ]) {
+      await page.getByText(label, { exact: true }).click();
+      await expect(page.getByTestId("tabs-background")).toHaveCSS(
+        "background-image",
+        new RegExp(expectedGradient.replace(/[()]/g, "\\$&")),
+      );
+      // A transparent contentStyle alone isn't sufficient when an inner
+      // navigator paints its own opaque default background above the gradient.
+      const backgrounds = await heading.evaluate((element) => {
+        const result = [];
+        let parent: HTMLElement | null = element;
+        while (parent && parent.dataset.testid !== "tabs-background") {
+          result.push(getComputedStyle(parent).backgroundColor);
+          parent = parent.parentElement;
+        }
+        return { result, reachedGradient: parent !== null };
+      });
+      expect(backgrounds.reachedGradient).toBe(true);
+      expect(
+        backgrounds.result.every((color) => color === "rgba(0, 0, 0, 0)"),
+      ).toBe(true);
+      await expect(
+        page.getByText(label, { exact: true }).locator(".."),
+      ).toHaveCSS("background-color", selectedSurface);
+      await page.getByRole("tab", { name: "Journal" }).click();
+      await page.getByRole("tab", { name: "Settings" }).click();
+      await expect(heading).toBeVisible();
+    }
+  });
+
   test("access legal and support options", async ({ page }) => {
     // 1. Verify support options
     await expect(page.getByText("Contact Support")).toBeVisible();

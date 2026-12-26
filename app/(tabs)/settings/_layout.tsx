@@ -1,24 +1,8 @@
-import { Stack } from "expo-router";
-import { useTheme } from "@/context/theme";
-import { useIntl } from "@/context/intl";
+import { Slot } from "expo-router";
 
+// Settings has a single screen. A nested Stack paints its default navigator
+// background over the shared tab gradient, even with transparent contentStyle.
+// Keep the route while letting the parent Tabs own the backdrop and header.
 export default function SettingsLayout() {
-  const { colors } = useTheme();
-  const { t } = useIntl();
-
-  return (
-    <Stack
-      screenOptions={{
-        headerStyle: {
-          backgroundColor: colors.background,
-        },
-        headerTintColor: colors.text,
-        headerShadowVisible: false,
-        contentStyle: { backgroundColor: "transparent" },
-        title: t("tabs.settings"),
-      }}
-    >
-      <Stack.Screen name="index" options={{ headerShown: false }} />
-    </Stack>
-  );
+  return <Slot />;
 }

@@ -138,7 +138,7 @@ const LanguageRow = ({
     <XStack
       alignItems="center"
       padding={16}
-      backgroundColor={selected ? colors.border : colors.card}
+      backgroundColor={selected ? colors.navSurface : colors.card}
       onPress={() => void setLocale(language)}
     >
       <YStack width={24} marginRight={12} alignItems="center">
@@ -372,7 +372,7 @@ export default function SettingsScreen() {
                   {index < locales.length - 1 && (
                     <Separator
                       marginLeft={48}
-                      backgroundColor={colors.border}
+                      borderColor={colors.border + "66"}
                     />
                   )}
                 </React.Fragment>
@@ -434,7 +434,7 @@ export default function SettingsScreen() {
                 alignItems="center"
                 padding={16}
                 backgroundColor={
-                  themeMode === "light" ? colors.border : colors.card
+                  themeMode === "light" ? colors.navSurface : colors.card
                 }
                 onPress={() => setTheme("light")}
               >
@@ -457,7 +457,7 @@ export default function SettingsScreen() {
                 alignItems="center"
                 padding={16}
                 backgroundColor={
-                  themeMode === "dark" ? colors.border : colors.card
+                  themeMode === "dark" ? colors.navSurface : colors.card
                 }
                 onPress={() => setTheme("dark")}
               >
@@ -480,7 +480,7 @@ export default function SettingsScreen() {
                 alignItems="center"
                 padding={16}
                 backgroundColor={
-                  themeMode === "auto" ? colors.border : colors.card
+                  themeMode === "auto" ? colors.navSurface : colors.card
                 }
                 onPress={() => setTheme("auto")}
               >
