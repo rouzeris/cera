@@ -25,10 +25,14 @@ import { useCosmetics } from "@/context/cosmetics";
 import { useTheme } from "@/context/theme";
 import { useIntl } from "@/context/intl";
 import { PageTitleBar } from "@/components/PageTitleBar";
-import { TabScreenFrame } from "@/components/TabScreenFrame";
+import {
+  TabScreenFrame,
+  useFloatingTabInset,
+} from "@/components/TabScreenFrame";
 import { ProductThumbnail } from "@/components/ProductThumbnail";
 
 export default function RoutineScreen() {
+  const tabInset = useFloatingTabInset();
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [today, setToday] = useState(() => startOfDay(new Date()));
   const { routineConfig, routineHistory, toggleCompletion } = useRoutine();
@@ -301,7 +305,7 @@ export default function RoutineScreen() {
         contentContainerStyle={{
           padding: 22,
           paddingTop: 14,
-          paddingBottom: 40,
+          paddingBottom: 40 + tabInset,
         }}
       >
         {isEmpty ? (

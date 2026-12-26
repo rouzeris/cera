@@ -28,7 +28,10 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Text, XStack, YStack } from "tamagui";
 import { GlassBackdrop } from "@/components/GlassBackdrop";
 import { PageTitleBar } from "@/components/PageTitleBar";
-import { TabScreenFrame } from "@/components/TabScreenFrame";
+import {
+  TabScreenFrame,
+  useFloatingTabInset,
+} from "@/components/TabScreenFrame";
 import { useCosmetics } from "@/context/cosmetics";
 import { useIntl } from "@/context/intl";
 import { useTheme } from "@/context/theme";
@@ -543,9 +546,11 @@ function Editor({
 }
 
 type Panel =
+  | { kind: "new" }
   | { kind: "editor"; entry: JournalDraft }
   | { kind: "options" | "confirm"; entry: SkinJournalEntry };
 export default function Journal() {
+  const tabInset = useFloatingTabInset();
   const { t, formatDate } = useIntl();
   const { colors, showProductTimelines } = useTheme();
   const [panel, setPanel] = useState<Panel>();
@@ -729,7 +734,7 @@ export default function Journal() {
         contentContainerStyle={{
           paddingHorizontal: 28,
           paddingTop: 14,
-          paddingBottom: 8,
+          paddingBottom: tabInset + 70,
         }}
         keyboardShouldPersistTaps="handled"
         data={entries}
@@ -796,7 +801,7 @@ export default function Journal() {
                   }}
                 />
               </YStack>
-              <YStack flex={1} paddingBottom={24} gap={3}>
+              <YStack flex={1} paddingBottom={32} gap={3}>
                 <XStack alignItems="center">
                   <Text
                     flex={1}
@@ -815,7 +820,12 @@ export default function Journal() {
                     <MoreHorizontal color={colors.neutral} size={22} />
                   </Pressable>
                 </XStack>
-                <XStack gap={4} flexWrap="wrap" alignItems="center">
+                <XStack
+                  gap={4}
+                  flexWrap="wrap"
+                  alignItems="center"
+                  marginTop={-8}
+                >
                   <Text color={colors.subtext} fontSize={15} lineHeight={21}>
                     {context}
                   </Text>
@@ -854,43 +864,66 @@ export default function Journal() {
           );
         }}
       />
-      <View style={styles.actions}>
-        {tracks.map((track) => (
-          <Control
-            ghost
-            key={track}
-            label={"+ " + t(labels[track])}
-            displayLabel={t(labels[track])}
-            leadingIcon={
-              <View
-                style={
-                  track === "period" ? styles.dropIcon : styles.productIcon
-                }
-              >
-                {track === "period" ? (
-                  <Droplet size={23} strokeWidth={1.6} color={colors.text} />
-                ) : (
-                  <SprayCan size={23} strokeWidth={1.6} color={colors.text} />
-                )}
-              </View>
-            }
-            onPress={() =>
-              open({
-                kind: "editor",
-                entry: {
-                  date: format(new Date(), "yyyy-MM-dd"),
-                  track,
-                  area: track === "product" ? "face" : undefined,
-                  period: track === "period",
-                  newProduct: "",
-                  observations: [],
-                  note: "",
-                },
-              })
-            }
-          />
-        ))}
+      <View
+        pointerEvents="box-none"
+        style={[styles.actions, { bottom: tabInset + 12 }]}
+      >
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t("journal.newNote")}
+          onPress={() => open({ kind: "new" })}
+          style={[styles.newNote, { backgroundColor: colors.primary }]}
+        >
+          <Text
+            color={colors.onPrimary}
+            fontSize={16}
+            fontWeight="600"
+            lineHeight={20}
+            style={styles.badgeText}
+          >
+            {t("journal.newNote")}
+          </Text>
+        </Pressable>
       </View>
+      {panel?.kind === "new" && (
+        <Sheet title={t("journal.newNote")} close={close}>
+          {tracks.map((track) => (
+            <Control
+              ghost
+              key={track}
+              label={"+ " + t(labels[track])}
+              displayLabel={t(labels[track])}
+              leadingIcon={
+                <View
+                  style={
+                    track === "period" ? styles.dropIcon : styles.productIcon
+                  }
+                >
+                  {track === "period" ? (
+                    <Droplet size={23} strokeWidth={1.6} color={colors.text} />
+                  ) : (
+                    <SprayCan size={23} strokeWidth={1.6} color={colors.text} />
+                  )}
+                </View>
+              }
+              onPress={() =>
+                open({
+                  kind: "editor",
+                  entry: {
+                    date: format(new Date(), "yyyy-MM-dd"),
+                    track,
+                    area: track === "product" ? "face" : undefined,
+                    period: track === "period",
+                    newProduct: "",
+                    observations: [],
+                    note: "",
+                  },
+                })
+              }
+            />
+          ))}
+        </Sheet>
+      )}
       {panel?.kind === "editor" && (
         <Editor
           initial={panel.entry}
@@ -977,13 +1010,29 @@ const styles = StyleSheet.create({
   productIcon: { transform: [{ translateX: -4 }, { translateY: -2 }] },
   actionLabel: { transform: [{ translateY: -1 }] },
   actions: {
-    flexDirection: "column",
-    gap: 12,
-    paddingHorizontal: 28,
-    paddingTop: 10,
-    paddingBottom: 24,
-    alignItems: "stretch",
+    position: "absolute",
+    left: 0,
+    right: 0,
+    alignItems: "center",
+    zIndex: 2,
   },
+  newNote: {
+    minHeight: 44,
+    paddingHorizontal: 19,
+    borderRadius: 24,
+    alignItems: "center",
+    justifyContent: "center",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.2,
+    shadowRadius: 5,
+  },
+  badgeText:
+    Platform.select({
+      web: { textBoxTrim: "trim-both", textBoxEdge: "cap alphabetic" } as never,
+      android: { includeFontPadding: false },
+      ios: {},
+    }) ?? {},
   control: {
     paddingHorizontal: 10,
     paddingVertical: 8,

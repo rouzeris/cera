@@ -36,13 +36,13 @@ test.describe("Settings & Preferences", () => {
     expect(theme).toBe("light");
   });
 
-  test("uses bronze for the active tab and neutral icons in both themes", async ({
+  test("uses rose or bronze for the active tab and neutral icons", async ({
     page,
   }) => {
     const tabBar = page.getByRole("tablist").locator("..");
-    const tint = tabBar.getByTestId("cera-glass-tint");
+    const tint = tabBar.getByTestId("cera-floating-glass");
     await page.getByText("Dark", { exact: true }).click();
-    await expect(tint).toHaveCSS("background-color", "rgba(48, 34, 30, 0.72)");
+    await expect(tint).toHaveCSS("backdrop-filter", /blur/);
     const activeTab = page
       .getByRole("tab", { name: "Settings" })
       .getByText("Settings");
@@ -56,16 +56,13 @@ test.describe("Settings & Preferences", () => {
           );
           return shown && getComputedStyle(shown).stroke;
         });
-    await expect(activeTab).toHaveCSS("color", "rgb(221, 162, 114)");
-    await expect.poll(() => iconColor("Settings")).toBe("rgb(221, 162, 114)");
-    await expect.poll(() => iconColor("Shelf")).toBe("rgb(214, 207, 202)");
+    await expect(activeTab).toHaveCSS("color", "rgb(244, 182, 194)");
+    await expect.poll(() => iconColor("Settings")).toBe("rgb(244, 182, 194)");
+    await expect.poll(() => iconColor("Shelf")).toBe("rgb(230, 209, 202)");
     await page.reload();
-    await expect(tint).toHaveCSS("background-color", "rgba(48, 34, 30, 0.72)");
+    await expect(tint).toHaveCSS("backdrop-filter", /blur/);
     await page.getByText("Light", { exact: true }).click();
-    await expect(tint).toHaveCSS(
-      "background-color",
-      "rgba(241, 229, 223, 0.72)",
-    );
+    await expect(tint).toHaveCSS("backdrop-filter", /blur/);
     await expect(activeTab).toHaveCSS("color", "rgb(136, 80, 45)");
     await expect.poll(() => iconColor("Settings")).toBe("rgb(136, 80, 45)");
     await expect.poll(() => iconColor("Shelf")).toBe("rgb(96, 91, 88)");
@@ -77,7 +74,7 @@ test.describe("Settings & Preferences", () => {
     await page.setViewportSize({ width: 393, height: 852 });
     const heading = page.getByRole("heading", { name: "Settings" });
     for (const [label, expectedGradient, selectedSurface] of [
-      ["Dark", "rgb(16, 10, 8)", "rgb(48, 34, 30)"],
+      ["Dark", "radial-gradient", "rgb(53, 20, 22)"],
       ["Light", "rgb(243, 232, 226)", "rgb(241, 229, 223)"],
     ]) {
       await page.getByText(label, { exact: true }).click();

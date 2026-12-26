@@ -1,7 +1,7 @@
 import { expect, test, type Locator } from "@playwright/test";
 
 const themes = [
-  ["dark", "rgb(223, 168, 141)"],
+  ["dark", "rgb(244, 182, 194)"],
   ["light", "rgb(112, 66, 56)"],
 ] as const;
 
@@ -50,6 +50,7 @@ for (const [mode, color] of themes) {
       name: "Search products and observations",
     });
     await expectRing(search, page.getByTestId("journal-search-shell"));
+    await page.getByRole("button", { name: "New note" }).click();
     await page.getByRole("button", { name: "+ After a new product" }).click();
     await expectRing(page.getByRole("textbox", { name: "Date", exact: true }));
     await expectRing(

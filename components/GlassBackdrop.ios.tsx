@@ -24,7 +24,7 @@ function getNativeGlass(): typeof import("@callstack/liquid-glass") | null {
 
 const nativeGlass = getNativeGlass();
 
-export function GlassBackdrop({ radius }: GlassBackdropProps) {
+export function GlassBackdrop({ radius, floating }: GlassBackdropProps) {
   const { colors, colorScheme } = useTheme();
   const [reduceTransparency, setReduceTransparency] = useState(true);
 
@@ -54,7 +54,7 @@ export function GlassBackdrop({ radius }: GlassBackdropProps) {
         effect="regular"
         animated={false}
         colorScheme={colorScheme}
-        tintColor={colors.navSurface + "55"}
+        tintColor={colors.navSurface + (floating ? "22" : "55")}
         style={[StyleSheet.absoluteFill, { borderRadius: radius }]}
       />
     );

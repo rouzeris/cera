@@ -4,7 +4,10 @@ import { YStack, XStack, Text, Separator, ScrollView } from "tamagui";
 import { useTheme } from "@/context/theme";
 import { useIntl, type AppLocale } from "@/context/intl";
 import { PageTitleBar } from "@/components/PageTitleBar";
-import { TabScreenFrame } from "@/components/TabScreenFrame";
+import {
+  TabScreenFrame,
+  useFloatingTabInset,
+} from "@/components/TabScreenFrame";
 import { useCosmetics } from "@/context/cosmetics";
 import { useRoutine } from "@/context/routine";
 import {
@@ -158,6 +161,7 @@ const LanguageRow = ({
 };
 
 export default function SettingsScreen() {
+  const tabInset = useFloatingTabInset();
   const {
     themeMode,
     setTheme,
@@ -267,7 +271,10 @@ export default function SettingsScreen() {
   return (
     <TabScreenFrame>
       <PageTitleBar title={t("tabs.settings")} />
-      <ScrollView flex={1}>
+      <ScrollView
+        flex={1}
+        contentContainerStyle={{ paddingBottom: tabInset + 20 }}
+      >
         <YStack padding={20} paddingBottom={40}>
           {/* Ingredient Analysis Section */}
           <YStack marginBottom={32}>

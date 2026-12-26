@@ -8,7 +8,10 @@ import { useCosmetics, Product } from "@/context/cosmetics";
 import { useTheme } from "@/context/theme";
 import { useIntl } from "@/context/intl";
 import { PageTitleBar } from "@/components/PageTitleBar";
-import { TabScreenFrame } from "@/components/TabScreenFrame";
+import {
+  TabScreenFrame,
+  useFloatingTabInset,
+} from "@/components/TabScreenFrame";
 import {
   Plus,
   Pencil,
@@ -374,6 +377,7 @@ const ConflictBanner = ({
 };
 
 export default function ShelfScreen() {
+  const tabInset = useFloatingTabInset();
   const { products, removeProduct, changeProductArea } = useCosmetics();
   const router = useRouter();
   const { colors, isLoaded, showDetailedConflicts } = useTheme();
@@ -512,7 +516,7 @@ export default function ShelfScreen() {
         contentContainerStyle={{
           paddingHorizontal: 20,
           paddingTop: 4,
-          paddingBottom: 20,
+          paddingBottom: 20 + tabInset,
         }}
         ListHeaderComponent={
           <>

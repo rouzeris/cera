@@ -57,7 +57,7 @@ test("decorative placeholders never replace product photos in either theme", asy
   }
 });
 
-test("matches the approved mobile layout with an outlined date and stacked journal actions", async ({
+test("matches the approved mobile layout with an outlined date and a centered note badge", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 393, height: 852 });
@@ -79,6 +79,11 @@ test("matches the approved mobile layout with an outlined date and stacked journ
   await expect(dec22).toHaveAttribute("aria-selected", "true");
 
   await page.getByRole("tab", { name: "Journal" }).click();
+  const badge = page.getByRole("button", { name: "New note", exact: true });
+  await expect(badge).toBeInViewport();
+  const badgeBox = (await badge.boundingBox())!;
+  expect(badgeBox.x + badgeBox.width / 2).toBeCloseTo(393 / 2, 0);
+  await badge.click();
   const period = page.getByRole("button", {
     name: "+ During my period",
     exact: true,
@@ -116,7 +121,7 @@ test("journal actions and footer retain themed glass instead of primary fills", 
     const filter = (name: string) =>
       page.getByRole("button", { name, exact: true });
     const neutralBorder =
-      mode === "dark" ? "rgb(120, 87, 76)" : "rgb(185, 155, 144)";
+      mode === "dark" ? "rgb(103, 64, 68)" : "rgb(185, 155, 144)";
     await expect(filter("All")).toHaveCSS(
       "background-color",
       "rgb(207, 23, 67)",
@@ -130,6 +135,7 @@ test("journal actions and footer retain themed glass instead of primary fills", 
       "rgb(207, 23, 67)",
     );
     await expect(filter("All")).toHaveCSS("border-top-color", neutralBorder);
+    await page.getByRole("button", { name: "New note" }).click();
     // Include noninteractive glass layers in hit testing to verify paint order.
     const hitTest = await page.addStyleTag({
       content: '[role="button"] * {pointer-events:auto !important}',
@@ -155,10 +161,11 @@ test("journal actions and footer retain themed glass instead of primary fills", 
       );
     }
     await hitTest.evaluate((style) => style.remove());
-    await expect(page.getByTestId("cera-glass-blur")).toHaveCount(3);
+    await expect(page.getByTestId("cera-glass-blur")).toHaveCount(2);
     await period.click();
     await expect(page.getByRole("button", { name: "Save" })).toBeVisible();
     await page.getByRole("button", { name: "Cancel", exact: true }).click();
+    await page.getByRole("button", { name: "New note" }).click();
     await product.click();
     await expect(page.getByRole("button", { name: "Save" })).toBeVisible();
     await page.getByRole("button", { name: "Cancel", exact: true }).click();

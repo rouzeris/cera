@@ -13,7 +13,10 @@ test("tab switches keep the header and bottom navigation in place", async ({
   await expect(title).toBeVisible();
 
   const background = page.getByTestId("tabs-background");
-  await expect(background).toHaveCSS("background-image", /linear-gradient/);
+  await expect(background).toHaveCSS(
+    "background-image",
+    /(linear|radial)-gradient/,
+  );
   expect(await background.boundingBox()).toEqual({
     x: 0,
     y: 0,

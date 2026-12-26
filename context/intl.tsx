@@ -12,6 +12,7 @@ const SUPPORTED_LOCALES: AppLocale[] = ["en", "pl", "ua"];
 const enTranslations = {
   "journal.tab": "Journal",
   "journal.title": "Skin journal",
+  "journal.newNote": "New note",
   "journal.search": "Search products and observations",
   "journal.all": "All",
   "journal.products": "Products",
@@ -190,6 +191,7 @@ const translations = {
   pl: {
     "journal.tab": "Dziennik",
     "journal.title": "Dziennik skóry",
+    "journal.newNote": "Nowa notatka",
     "journal.search": "Szukaj kosmetyków i obserwacji",
     "journal.all": "Wszystkie",
     "journal.products": "Kosmetyki",
@@ -362,6 +364,7 @@ const translations = {
   ua: {
     "journal.tab": "Щоденник",
     "journal.title": "Щоденник шкіри",
+    "journal.newNote": "Нова нотатка",
     "journal.search": "Пошук засобів і спостережень",
     "journal.all": "Усі",
     "journal.products": "Косметика",
